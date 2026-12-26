@@ -1,0 +1,3655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PresellHub — Operação Própria de Afiliados</title>
+<style>
+  :root {
+    --bg-main: #0d141f;
+    --bg-topbar: #0f1724;
+    --bg-sidebar: #141c28;
+    --bg-card: #151e2d;
+    --bg-card-hover: #192436;
+    --bg-input: #0e1622;
+    --bg-pill: #202b3d;
+    --border: #222f43;
+    --border-light: #2d3d56;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --blue: #3b82f6;
+    --blue-dark: #2563eb;
+    --green: #22c55e;
+    --emerald: #10b981;
+    --purple: #8b5cf6;
+    --cyan: #06b6d4;
+    --amber: #f59e0b;
+    --orange: #ea580c;
+    --red: #ef4444;
+    --sidebar-w: 248px;
+    --topbar-h: 56px;
+    --radius: 10px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #263449; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #364966; }
+
+  /* App Shell */
+  .app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-sidebar);
+    border-right: 1px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.22s ease, min-width 0.22s ease, transform 0.22s ease;
+    z-index: 40;
+    user-select: none;
+  }
+  .sidebar.collapsed { width: 68px; min-width: 68px; }
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .brand-badge,
+  .sidebar.collapsed .nav-section-title,
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .nav-badge,
+  .sidebar.collapsed .nav-chevron,
+  .sidebar.collapsed .nav-sub { display: none !important; }
+  .sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
+  .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 0 12px; }
+
+  .sidebar-brand {
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+    flex-shrink: 0;
+  }
+  .brand-logo {
+    width: 28px; height: 28px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #10b981 100%);
+    border-radius: 7px;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  }
+  .brand-text {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .brand-text span { color: #60a5fa; font-weight: 700; }
+  .brand-badge {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #232f42;
+    color: #94a3b8;
+    border: 1px solid #2e3d54;
+    white-space: nowrap;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px 20px;
+  }
+  .nav-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #5b6b82;
+    padding: 14px 10px 6px;
+    text-transform: uppercase;
+  }
+  .nav-section-title:first-child { padding-top: 4px; }
+
+  .nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8.5px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 12.8px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: #e2e8f0; }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0.08) 100%);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 7px; bottom: 7px;
+    width: 3px; border-radius: 99px;
+    background: var(--blue);
+  }
+  .nav-item.active svg { color: #60a5fa; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; color: #75869e; }
+  .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-badge {
+    font-size: 9px; font-weight: 700;
+    padding: 1.5px 5px; border-radius: 4px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+  }
+  .nav-chevron { width: 13px !important; height: 13px !important; transition: transform 0.18s; }
+  .nav-chevron.open { transform: rotate(90deg); }
+  .nav-sub {
+    display: none;
+    padding: 2px 0 4px 28px;
+  }
+  .nav-sub.open { display: block; }
+  .nav-sub-btn {
+    width: 100%; display: block;
+    background: none; border: none;
+    color: #7d8fa8; font-family: inherit;
+    font-size: 12px; text-align: left;
+    padding: 5.5px 8px; border-radius: 5px;
+    cursor: pointer;
+  }
+  .nav-sub-btn:hover { color: #e2e8f0; background: rgba(255,255,255,0.03); }
+
+  /* Mobile Backdrop */
+  .sidebar-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0, 0, 0, 0.6); z-index: 35;
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  /* Main Area */
+  .main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Topbar */
+  .topbar {
+    height: var(--topbar-h);
+    min-height: var(--topbar-h);
+    background: var(--bg-topbar);
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    gap: 16px;
+  }
+  .icon-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    display: inline-grid; place-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.06); color: #fff; border-color: var(--border); }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .goal-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .goal-pill:hover { border-color: var(--border); background: rgba(255,255,255,0.04); }
+  .goal-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fb923c, #ea580c);
+    display: grid; place-items: center;
+    font-size: 9px; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+  .goal-meta { display: flex; flex-direction: column; gap: 3px; }
+  .goal-line { display: flex; align-items: center; gap: 6px; font-size: 11.5px; white-space: nowrap; }
+  .goal-label { font-weight: 600; color: #e2e8f0; }
+  .goal-values { color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  .goal-bar { width: 180px; height: 4px; background: #263347; border-radius: 99px; overflow: hidden; }
+  .goal-fill { height: 100%; background: linear-gradient(90deg, #ea580c, #22c55e); border-radius: 99px; transition: width 0.35s ease; }
+
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border: 1px solid #475569;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #e2e8f0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Scrollable Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 26px 40px;
+  }
+  .view { display: none; max-width: 1520px; margin: 0 auto; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Page Header */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb { font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .breadcrumb span { color: var(--blue); font-weight: 500; }
+  .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #fff; line-height: 1.2; }
+  .page-subtitle { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+
+  .header-actions { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .field-inline label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+
+  /* Controls */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-light);
+    background: #1a2434;
+    color: #e2e8f0;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #223046; border-color: #3b4f6e; color: #fff; }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-primary {
+    background: #2563eb; border-color: #3b82f6; color: #fff;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success {
+    background: #059669; border-color: #10b981; color: #fff;
+  }
+  .btn-success:hover { background: #047857; }
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #f87171;
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+  .btn-sm { padding: 5.5px 9px; font-size: 11.5px; border-radius: 6px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); color: #fff; border-color: transparent; }
+
+  select, input[type="text"], input[type="number"], input[type="url"], input[type="password"], input[type="date"], textarea {
+    background: var(--bg-input);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+  }
+  select.compact { width: auto; min-width: 170px; background: #162030; }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* Card Base */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card-title {
+    font-size: 14.5px; font-weight: 700; color: #f8fafc;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* KPI Cards (ClickFast exact style with bottom neon strip) */
+  .kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px 17px 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.16s, background 0.16s;
+  }
+  .kpi-card:hover { background: var(--bg-card-hover); border-color: #2e405b; }
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: var(--accent, var(--blue));
+    box-shadow: 0 -2px 12px var(--accent, var(--blue));
+    opacity: 0.9;
+  }
+  .kpi-top {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-secondary); font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .info-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 1px solid #475569; color: #64748b;
+    display: inline-grid; place-items: center;
+    font-size: 8.5px; font-weight: 700; cursor: help;
+    flex-shrink: 0;
+  }
+  .kpi-val {
+    font-size: 21px; font-weight: 700; color: #fff;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .kpi-val.muted { color: #3d4d63; font-size: 18px; font-weight: 600; }
+  .kpi-extra { font-size: 10.5px; color: #94a3b8; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-trend {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; margin-top: 4px;
+    color: #22c55e;
+  }
+  .kpi-trend.down { color: #f87171; }
+  .kpi-trend.flat { color: #10b981; }
+
+  /* Privacy mask */
+  body.privacy-on .money { filter: blur(6px); user-select: none; }
+
+  /* Dashboard Middle Row */
+  .dash-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 390px;
+  }
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .legend-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: #94a3b8;
+    background: none; border: none; cursor: pointer;
+    padding: 3px 6px; border-radius: 6px;
+    transition: opacity 0.15s, background 0.15s;
+    font-family: inherit;
+  }
+  .legend-pill:hover { background: rgba(255,255,255,0.04); color: #e2e8f0; }
+  .legend-pill.off { opacity: 0.35; text-decoration: line-through; }
+  .legend-ring {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 2px solid var(--c);
+    display: inline-block;
+  }
+  .chart-stage {
+    position: relative;
+    flex: 1;
+    min-height: 300px;
+    width: 100%;
+  }
+  .chart-stage canvas { width: 100%; height: 100%; display: block; }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    background: #0d1522;
+    border: 1px solid #334663;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    z-index: 10;
+    min-width: 150px;
+  }
+  .chart-tooltip .tt-date { font-weight: 700; color: #fff; margin-bottom: 5px; font-size: 11px; border-bottom: 1px solid #1e2d42; padding-bottom: 3px; }
+  .chart-tooltip .tt-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Ranking Card */
+  .rank-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .rank-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .rank-list { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .rank-row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 12.2px;
+    transition: background 0.14s;
+  }
+  .rank-row:hover { background: rgba(255,255,255,0.03); }
+  .rank-pos { width: 20px; text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; flex-shrink: 0; }
+  .rank-dot {
+    width: 15px; height: 15px; border-radius: 50%;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1.5px solid #ef4444;
+    display: grid; place-items: center;
+    font-size: 8px; font-weight: 800; color: #f87171;
+    flex-shrink: 0;
+  }
+  .rank-name { flex: 1; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .rank-val { font-weight: 700; color: #22c55e; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rank-row.muted-val .rank-val { color: #cbd5e1; }
+  .rank-divider { text-align: center; color: #475569; letter-spacing: 3px; font-size: 11px; margin: 2px 0; }
+  .rank-me {
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 11px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(37,99,235,0.22), rgba(37,99,235,0.1));
+    border: 1px solid rgba(59,130,246,0.35);
+    margin-top: 6px;
+    cursor: pointer;
+  }
+  .rank-me:hover { border-color: rgba(96,165,250,0.6); }
+
+  /* Tabs */
+  .tabs {
+    display: inline-flex; gap: 4px;
+    padding: 4px;
+    background: #121a27;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; border: none;
+    color: var(--text-secondary);
+    font-family: inherit; font-size: 12.2px; font-weight: 600;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: #e2e8f0; }
+  .tab-btn.active { background: #223047; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+
+  /* Presell Builder Layout */
+  .builder-grid {
+    display: grid;
+    grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .builder-form {
+    display: flex; flex-direction: column; gap: 12px;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .section-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+  .section-box h4 {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #60a5fa;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label {
+    display: block; font-size: 11.5px; color: var(--text-secondary);
+    font-weight: 500; margin-bottom: 4px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .tpl-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 7px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.14s;
+    color: var(--text-secondary);
+  }
+  .tpl-card:hover { border-color: #3b4f6e; color: #e2e8f0; }
+  .tpl-card.active {
+    border-color: var(--blue);
+    background: rgba(37, 99, 235, 0.16);
+    color: #fff;
+  }
+  .tpl-icon { font-size: 18px; margin-bottom: 3px; display: block; }
+  .tpl-name { font-size: 10.8px; font-weight: 600; line-height: 1.25; }
+
+  .swatch-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 6px;
+    border: 2px solid transparent; cursor: pointer;
+  }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--blue); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 6px 0; border-bottom: 1px solid rgba(34,47,67,0.6);
+    font-size: 12px; color: #cbd5e1;
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .switch { position: relative; width: 34px; height: 19px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #263449;
+    border-radius: 99px; cursor: pointer; transition: 0.18s;
+  }
+  .slider::before {
+    content: ""; position: absolute; left: 2.5px; top: 2.5px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #94a3b8; transition: 0.18s;
+  }
+  .switch input:checked + .slider { background: #2563eb; }
+  .switch input:checked + .slider::before { transform: translateX(15px); background: #fff; }
+
+  /* Preview Pane */
+  .preview-shell {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+  }
+  .preview-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 12px;
+    background: #101826;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .preview-stage {
+    background: #0a1019;
+    padding: 14px;
+    display: flex; justify-content: center; align-items: flex-start;
+    height: 520px;
+    overflow: auto;
+  }
+  .preview-frame-wrap {
+    width: 100%; height: 100%;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #2b3a52;
+    transition: width 0.22s ease;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+  }
+  .preview-frame-wrap.tablet { width: 768px; max-width: 100%; }
+  .preview-frame-wrap.mobile { width: 375px; max-width: 100%; border-radius: 22px; border: 6px solid #1e293b; }
+  .preview-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  .sim-bar {
+    padding: 11px 14px;
+    background: #0f1724;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+  .sim-url {
+    font-family: var(--mono); font-size: 11px;
+    background: #0a1018; border: 1px solid #243248;
+    border-radius: 6px; padding: 7px 9px;
+    color: #34d399; word-break: break-all; margin-top: 5px;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid rgba(34,47,67,0.65); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2.5px 8px; border-radius: 99px;
+    font-size: 10.8px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-green { background: rgba(34,197,94,0.14); color: #4ade80; border: 1px solid rgba(34,197,94,0.28); }
+  .pill-amber { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.28); }
+  .pill-red { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.28); }
+  .pill-blue { background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.28); }
+  .pill-slate { background: rgba(148,163,184,0.12); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.2); }
+
+  /* Code Box */
+  .code-box {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    background: #0a1019;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px;
+    color: #93c5fd;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 520px;
+  }
+
+  /* Grids for sub-views */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Calendar */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow { text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 700; padding: 6px 0; }
+  .cal-day {
+    min-height: 76px;
+    background: #101826;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cal-day:hover { border-color: #3b4f6e; background: #162133; }
+  .cal-day.selected { border-color: var(--blue); background: rgba(37,99,235,0.14); }
+  .cal-day.today .cal-num { color: #60a5fa; font-weight: 800; }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-num { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+  .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+  .cal-dot { font-size: 9.5px; padding: 1px 4px; border-radius: 4px; font-weight: 600; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5, 10, 18, 0.78);
+    z-index: 100; place-items: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 520px;
+    background: #151e2d; border: 1px solid #2b3b54;
+    border-radius: 12px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    max-height: 92vh; overflow-y: auto;
+  }
+  .modal.wide { max-width: 1040px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-head h3 { font-size: 16px; font-weight: 700; color: #fff; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed; top: 18px; right: 18px;
+    z-index: 200; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: #162235; border: 1px solid #2f4361;
+    border-left: 3px solid var(--green);
+    color: #f1f5f9; padding: 10px 14px;
+    border-radius: 8px; font-size: 12.5px; font-weight: 500;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    display: flex; align-items: center; gap: 8px;
+    animation: slideIn 0.2s ease;
+  }
+  .toast.error { border-left-color: var(--red); }
+  .toast.info { border-left-color: var(--blue); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Calc result highlight */
+  .metric-box {
+    background: #0f1724; border: 1px solid var(--border);
+    border-radius: 9px; padding: 14px;
+  }
+  .metric-box .lbl { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .metric-box .num { font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+  .hint-banner {
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    border-radius: 8px; padding: 10px 13px;
+    font-size: 12px; color: #bfdbfe;
+    margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 9px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .dash-mid { grid-template-columns: 1fr; }
+    .builder-grid { grid-template-columns: 1fr; }
+    .builder-form { max-height: none; overflow: visible; }
+    .preview-shell { position: static; }
+  }
+  @media (max-width: 960px) {
+    .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .goal-bar { width: 100px; }
+  }
+  @media (max-width: 580px) {
+    .content { padding: 14px 14px 36px; }
+    .kpi-grid-4 { grid-template-columns: 1fr; }
+    .goal-meta { display: none; }
+    .tpl-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+      </div>
+      <div class="brand-text">Presell<span>Hub</span></div>
+      <span class="brand-badge">SELF-HOSTED</span>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-section-title">Início</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="calendario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="nav-label">Calendário</span>
+      </button>
+
+      <div class="nav-section-title">Gestão</div>
+      <button class="nav-item" data-view="produtos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span class="nav-label">Gerenciador de Produtos</span>
+      </button>
+
+      <button class="nav-item" data-view="custos" data-toggle-sub="sub-custos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        <span class="nav-label">Gerenciador de Custos</span>
+        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="nav-sub" id="sub-custos">
+        <button class="nav-sub-btn" data-view="custos" data-cost-filter="Anúncios">Anúncios (Google Ads)</button>
+        <button class="nav-sub-btn" data-view="custos" data-cost-filter="Infraestrutura">VPS & Domínios</button>
+        <button class="nav-sub-btn" data-view="custos" data-cost-filter="Todos">Ver Todos os Custos</button>
+      </div>
+
+      <button class="nav-item" data-view="calculadora">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+        <span class="nav-label">Calculadora de Viabilidade</span>
+      </button>
+
+      <div class="nav-section-title">Automação</div>
+      <button class="nav-item" data-view="presell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        <span class="nav-label">Gerador de Presell</span>
+        <span class="nav-badge">MVP</span>
+      </button>
+      <button class="nav-item" data-view="campanhas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span class="nav-label">Assistente de Campanhas</span>
+      </button>
+
+      <button class="nav-item" data-view="rastreamento" data-toggle-sub="sub-track">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-label">Rastreamento</span>
+        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="nav-sub" id="sub-track">
+        <button class="nav-sub-btn" data-view="rastreamento">Postbacks & Webhooks</button>
+        <button class="nav-sub-btn" data-view="rastreamento">CSV Conversões Offline</button>
+      </div>
+
+      <div class="nav-section-title">Configurações</div>
+      <button class="nav-item" data-view="integracoes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="nav-label">Integrações</span>
+      </button>
+      <button class="nav-item" data-view="ips">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <span class="nav-label">Bloqueador de IPs</span>
+      </button>
+
+      <div class="nav-section-title">Utilitários</div>
+      <button class="nav-item" data-view="backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="nav-label">Backup & Dados</span>
+      </button>
+      <button class="nav-item" data-view="deploy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="nav-label">Guia de Deploy</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-wrapper">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="icon-btn" id="btnToggleSidebar" title="Alternar barra lateral">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="goal-pill" id="goalPillBtn" title="Clique para editar meta mensal">
+          <div class="goal-dot">M</div>
+          <div class="goal-meta">
+            <div class="goal-line">
+              <span class="goal-label" id="goalBadgeText">Meta Mensal</span>
+              <span class="goal-values money" id="goalValuesText">R$ 8.764,29 / R$ 10.000,00</span>
+            </div>
+            <div class="goal-bar"><div class="goal-fill" id="goalBarFill" style="width:87.6%;"></div></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="btnPrivacy" title="Ocultar / exibir valores monetários">
+          <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="avatar" id="avatarBtn" title="Preferências do operador">PH</button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS -->
+    <main class="content">
+
+      <!-- ============ VIEW 1: DASHBOARD ============ -->
+      <section class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / <span>Dashboard</span></div>
+            <h1 class="page-title" id="dashGreeting">Boa tarde!</h1>
+            <p class="page-subtitle">Gerencie e automatize sua operação própria. Prepare-se para vender!</p>
+          </div>
+          <div class="header-actions">
+            <div class="field-inline">
+              <label for="periodSelect">Período</label>
+              <select id="periodSelect" class="compact">
+                <option value="today">Hoje</option>
+                <option value="week" selected>Esta Semana</option>
+                <option value="month">Este Mês</option>
+                <option value="30d">Últimos 30 dias</option>
+              </select>
+            </div>
+            <button class="btn" id="btnPersonalize">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Personalizar
+            </button>
+            <button class="btn btn-primary" onclick="switchView('presell')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Nova Presell
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 1: 4 KPIs -->
+        <div class="kpi-grid-4" id="kpiRow1"></div>
+
+        <!-- Row 2: Visão Geral Chart + Desempenho por Produto -->
+        <div class="dash-mid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="card-title">Visão Geral</div>
+              <button class="btn btn-sm btn-ghost" id="btnExpandChart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                Expandir
+              </button>
+            </div>
+            <div class="chart-legend" id="chartLegend">
+              <button class="legend-pill" data-series="visitors" style="--c:#22c55e"><span class="legend-ring"></span>Visitantes</button>
+              <button class="legend-pill" data-series="conversions" style="--c:#3b82f6"><span class="legend-ring"></span>Conversões</button>
+              <button class="legend-pill" data-series="revenue" style="--c:#8b5cf6"><span class="legend-ring"></span>Faturamento</button>
+            </div>
+            <div class="chart-stage" id="chartStageMain">
+              <canvas id="overviewCanvas"></canvas>
+              <div class="chart-tooltip" id="overviewTooltip"></div>
+            </div>
+          </div>
+
+          <div class="rank-card">
+            <div class="rank-header">
+              <div class="card-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                Desempenho por Produto
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11px;color:#64748b;">Dezembro 2026</span>
+                <button class="icon-btn" style="width:24px;height:24px;" onclick="togglePrivacy()" title="Ocultar valores">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="rank-list" id="rankingList"></div>
+            <div class="rank-divider">•••</div>
+            <div class="rank-me" onclick="switchView('produtos')" title="Gerenciar ofertas próprias">
+              <span class="rank-pos">—</span>
+              <span class="rank-dot">P</span>
+              <span class="rank-name" id="rankSummaryLabel">Sua operação (total)</span>
+              <span class="rank-val money" id="rankSummaryValue" style="color:#f8fafc;">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: 4 KPIs -->
+        <div class="kpi-grid-4" id="kpiRow2"></div>
+
+        <!-- Row 4: 5 KPIs (wrapping CPA on new line like screenshot) -->
+        <div class="kpi-grid-4" id="kpiRow3"></div>
+      </section>
+
+      <!-- ============ VIEW 2: CALENDÁRIO ============ -->
+      <section class="view" id="view-calendario">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / <span>Calendário</span></div>
+            <h1 class="page-title">Calendário da Operação</h1>
+            <p class="page-subtitle">Acompanhe e registre diariamente cliques, investimento e vendas em Dezembro 2026.</p>
+          </div>
+        </div>
+        <div class="dash-mid" style="grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Dezembro de 2026</div>
+            <div class="cal-grid" style="margin-bottom:6px;">
+              <div class="cal-dow">DOM</div><div class="cal-dow">SEG</div><div class="cal-dow">TER</div>
+              <div class="cal-dow">QUA</div><div class="cal-dow">QUI</div><div class="cal-dow">SEX</div><div class="cal-dow">SÁB</div>
+            </div>
+            <div class="cal-grid" id="calendarGrid"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" id="calSelectedTitle">Dia 26/12/2026</div>
+            <div class="card-sub" style="margin-bottom:14px;">Edite ou registre os números manuais deste dia.</div>
+            <div class="form-group"><label>Visitantes / Cliques na Presell</label><input type="number" id="calClicks" min="0" value="0"/></div>
+            <div class="form-group"><label>Conversões (Vendas)</label><input type="number" id="calSales" min="0" value="0"/></div>
+            <div class="form-group"><label>Faturamento (R$)</label><input type="number" id="calRevenue" min="0" step="0.01" value="0"/></div>
+            <div class="form-group"><label>Investimento Ads (R$)</label><input type="number" id="calSpend" min="0" step="0.01" value="0"/></div>
+            <div class="form-group"><label>Observações</label><textarea id="calNote" placeholder="Ex.: Subiu variação B da presell de cookies..."></textarea></div>
+            <button class="btn btn-primary" style="width:100%;" id="btnSaveCalDay">Salvar Registro do Dia</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 3: PRODUTOS ============ -->
+      <section class="view" id="view-produtos">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Gestão / <span>Produtos</span></div>
+            <h1 class="page-title">Gerenciador de Produtos</h1>
+            <p class="page-subtitle">Cadastre suas ofertas, links de afiliado e gere presells vinculadas com um clique.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddProduct">+ Novo Produto</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+            <input type="text" id="prodSearch" placeholder="Buscar produto ou rede..." style="max-width:300px;"/>
+            <span class="pill pill-slate" id="prodCountPill">0 produtos</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Rede</th>
+                  <th>Comissão</th>
+                  <th>Vendas (Mês)</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="prodTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 4: CUSTOS ============ -->
+      <section class="view" id="view-custos">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Gestão / <span>Custos</span></div>
+            <h1 class="page-title">Gerenciador de Custos</h1>
+            <p class="page-subtitle">Controle gastos com tráfego pago, VPS, domínios e ferramentas da sua estrutura própria.</p>
+          </div>
+          <button class="btn btn-primary" id="btnAddCost">+ Registrar Custo</button>
+        </div>
+
+        <div class="kpi-grid-4" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="kpi-card" style="--accent:#3b82f6">
+            <div class="kpi-top">Total de Custos</div>
+            <div class="kpi-val money" id="costTotalAll">R$ 0,00</div>
+          </div>
+          <div class="kpi-card" style="--accent:#f59e0b">
+            <div class="kpi-top">Anúncios (Google Ads)</div>
+            <div class="kpi-val money" id="costTotalAds">R$ 0,00</div>
+          </div>
+          <div class="kpi-card" style="--accent:#10b981">
+            <div class="kpi-top">Infraestrutura & Domínios</div>
+            <div class="kpi-val money" id="costTotalInfra">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;" id="costFilters">
+            <button class="btn btn-sm btn-primary" data-filter="Todos">Todos</button>
+            <button class="btn btn-sm" data-filter="Anúncios">Anúncios</button>
+            <button class="btn btn-sm" data-filter="Infraestrutura">Infraestrutura</button>
+            <button class="btn btn-sm" data-filter="Ferramentas">Ferramentas</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Valor</th><th style="text-align:right;">Ação</th></tr>
+              </thead>
+              <tbody id="costTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 5: CALCULADORA DE VIABILIDADE ============ -->
+      <section class="view" id="view-calculadora">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Gestão / <span>Calculadora de Viabilidade</span></div>
+            <h1 class="page-title">Calculadora de Viabilidade</h1>
+            <p class="page-subtitle">Descubra seu CPA máximo, lucro esperado e orçamento de validação antes de subir campanha.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Parâmetros da Oferta</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Moeda da Comissão</label>
+                <select id="calcCurrency">
+                  <option value="USD">Dólar (USD)</option>
+                  <option value="BRL">Real (BRL)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Câmbio para R$ (editável)</label>
+                <input type="number" id="calcFx" step="0.01" value="5.80"/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Valor da Comissão</label><input type="number" id="calcComm" step="0.01" value="120"/></div>
+              <div class="form-group"><label>Taxa de Reembolso (%)</label><input type="number" id="calcRefund" step="0.5" value="8"/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>CPC Estimado (R$)</label><input type="number" id="calcCpc" step="0.05" value="2.50"/></div>
+              <div class="form-group"><label>Passagem da Presell (%)</label><input type="number" id="calcPresellCtr" step="1" value="45"/></div>
+            </div>
+            <div class="form-group"><label>Conversão da Página do Produtor (%)</label><input type="number" id="calcConvRate" step="0.1" value="1.5"/></div>
+            <div class="form-group"><label>Margem de Segurança / Meta ROI (%)</label><input type="number" id="calcMargin" step="5" value="30"/></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div class="card-title">Diagnóstico Projetado</div>
+              <span class="pill pill-green" id="calcVerdict">Viável</span>
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div class="metric-box"><div class="lbl">Comissão Líquida (R$)</div><div class="num money" id="resNetComm">R$ 0,00</div></div>
+              <div class="metric-box"><div class="lbl">CPA Máximo (Break-even)</div><div class="num money" id="resMaxCpa">R$ 0,00</div></div>
+              <div class="metric-box"><div class="lbl">Cliques na Presell por Venda</div><div class="num" id="resClicksNeeded">0</div></div>
+              <div class="metric-box"><div class="lbl">CPA Projetado (R$)</div><div class="num money" id="resProjCpa">R$ 0,00</div></div>
+              <div class="metric-box"><div class="lbl">Lucro Líquido / Venda</div><div class="num money" id="resProfit">R$ 0,00</div></div>
+              <div class="metric-box"><div class="lbl">ROAS Projetado</div><div class="num" id="resRoas">0.00x</div></div>
+            </div>
+            <div class="hint-banner" style="margin-top:14px;margin-bottom:0;">
+              <div><strong>Sugestão de validação (300 cliques na presell):</strong> <span id="resBudget">R$ 750,00</span> • CPA ideal com margem desejada: <strong id="resIdealCpa">R$ 0,00</strong>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 6: GERADOR DE PRESELL (CORE MVP) ============ -->
+      <section class="view" id="view-presell">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Automação / <span>Gerador de Presell</span></div>
+            <h1 class="page-title">Gerador de Presell</h1>
+            <p class="page-subtitle">Crie páginas leves em HTML único, com captura de <code style="color:#93c5fd;">gclid</code>, compliance e preview ao vivo.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="btnDuplicatePresell">Duplicar (A/B)</button>
+            <button class="btn" id="btnSavePresell">Salvar Presell</button>
+            <button class="btn btn-success" id="btnDownloadPresell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Baixar index.html
+            </button>
+          </div>
+        </div>
+
+        <div class="tabs" id="presellTabs">
+          <button class="tab-btn active" data-ptab="editor">Editor & Preview</button>
+          <button class="tab-btn" data-ptab="saved">Minhas Presells Salvas (<span id="savedCountBadge">0</span>)</button>
+          <button class="tab-btn" data-ptab="code">Código HTML Exportável</button>
+        </div>
+
+        <!-- TAB 1: EDITOR & PREVIEW -->
+        <div id="ptab-editor" class="builder-grid">
+          <div class="builder-form">
+            <!-- Template Gallery -->
+            <div class="section-box">
+              <h4>1. Modelo de Presell</h4>
+              <div class="tpl-grid" id="tplGrid">
+                <div class="tpl-card active" data-tpl="cookies"><span class="tpl-icon">🍪</span><span class="tpl-name">Aviso de Cookies</span></div>
+                <div class="tpl-card" data-tpl="age"><span class="tpl-icon">🔞</span><span class="tpl-name">Idade (+18)</span></div>
+                <div class="tpl-card" data-tpl="country"><span class="tpl-icon">🌍</span><span class="tpl-name">País / Região</span></div>
+                <div class="tpl-card" data-tpl="gender"><span class="tpl-icon">👤</span><span class="tpl-name">Gênero</span></div>
+                <div class="tpl-card" data-tpl="coupon"><span class="tpl-icon">🎟️</span><span class="tpl-name">Cupom / Frete</span></div>
+                <div class="tpl-card" data-tpl="review"><span class="tpl-icon">⭐</span><span class="tpl-name">Review Completa</span></div>
+              </div>
+            </div>
+
+            <!-- Product & Network -->
+            <div class="section-box">
+              <h4>2. Produto, Rede & Idioma</h4>
+              <div class="form-group">
+                <label>Vincular a um produto cadastrado (opcional)</label>
+                <select id="psLinkProduct"></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Idioma da Presell</label>
+                  <select id="psLang">
+                    <option value="pt-BR">Português (BR)</option>
+                    <option value="en-US">Inglês (US)</option>
+                    <option value="es-ES">Espanhol (ES)</option>
+                    <option value="de-DE">Alemão (DE)</option>
+                    <option value="fr-FR">Francês (FR)</option>
+                    <option value="it-IT">Italiano (IT)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Rede / Parâmetro Click ID</label>
+                  <select id="psNetwork">
+                    <option value="tid">ClickBank (tid)</option>
+                    <option value="sck">Hotmart / Kiwify (sck)</option>
+                    <option value="subid">BuyGoods / MaxWeb (subid)</option>
+                    <option value="cid">Digistore24 (cid)</option>
+                    <option value="custom">Personalizado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Nome interno / Variante A/B</label>
+                  <input type="text" id="psName" placeholder="Ex.: Cookies Produto X - vA"/>
+                </div>
+                <div class="form-group" id="customParamWrap" style="display:none;">
+                  <label>Nome do parâmetro SubID</label>
+                  <input type="text" id="psCustomParam" value="extclid"/>
+                </div>
+                <div class="form-group" id="variantWrap">
+                  <label>Tag Variante A/B</label>
+                  <input type="text" id="psVariant" value="vA"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>URL de Afiliado (destino final)</label>
+                <input type="url" id="psAffiliateUrl" placeholder="Cole seu link de afiliado completo"/>
+              </div>
+              <div class="form-group">
+                <label>URL alternativa (para botão "Não" / saída)</label>
+                <input type="url" id="psAltUrl" placeholder="Opcional — se vazio, exibe aviso na tela"/>
+              </div>
+            </div>
+
+            <!-- Copy & Visual -->
+            <div class="section-box">
+              <h4>3. Conteúdo & Identidade Visual</h4>
+              <div class="form-group"><label>Nome do Produto</label><input type="text" id="psProdName"/></div>
+              <div class="form-group"><label>Selo / Badge superior</label><input type="text" id="psBadge"/></div>
+              <div class="form-group"><label>Headline principal</label><input type="text" id="psHeadline"/></div>
+              <div class="form-group"><label>Texto de apoio / Subheadline</label><textarea id="psSubheadline" rows="2"></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label>Botão Principal (CTA)</label><input type="text" id="psCta"/></div>
+                <div class="form-group"><label>Botão Secundário (Não/Fechar)</label><input type="text" id="psCtaAlt"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Tema de Fundo</label>
+                  <select id="psTheme">
+                    <option value="light">Claro (Alta Confiança)</option>
+                    <option value="dark">Escuro (Premium)</option>
+                    <option value="soft">Neutro Suave</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Cor Primária</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="color" id="psColor" value="#16a34a" style="width:42px;height:34px;padding:2px;cursor:pointer;"/>
+                    <div class="swatch-row">
+                      <span class="swatch active" data-c="#16a34a" style="background:#16a34a"></span>
+                      <span class="swatch" data-c="#2563eb" style="background:#2563eb"></span>
+                      <span class="swatch" data-c="#d97706" style="background:#d97706"></span>
+                      <span class="swatch" data-c="#dc2626" style="background:#dc2626"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>URL da imagem do produto/fundo (opcional)</label>
+                <input type="url" id="psImgUrl" placeholder="Sem imagem? Será usado fundo elegante em gradiente"/>
+              </div>
+              <div class="form-group">
+                <label>Ou envie uma imagem local (embutida em Base64)</label>
+                <input type="file" id="psImgFile" accept="image/*" style="padding:5px;font-size:11.5px;"/>
+                <div id="imgSizeHint" style="font-size:10.5px;color:#64748b;margin-top:3px;"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Coupon Options -->
+            <div class="section-box" id="secCoupon" style="display:none;">
+              <h4>Opções de Cupom & Escassez</h4>
+              <div class="form-row">
+                <div class="form-group"><label>Código do Cupom</label><input type="text" id="psCouponCode" value="OFERTA20"/></div>
+                <div class="form-group"><label>Minutos do Contador</label><input type="number" id="psTimerMins" value="15" min="0" max="120"/></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Review Options -->
+            <div class="section-box" id="secReview" style="display:none;">
+              <h4>Conteúdo da Página de Review</h4>
+              <div class="form-row">
+                <div class="form-group"><label>Nota (0 a 5)</label><input type="number" id="psRating" value="4.8" step="0.1" min="1" max="5"/></div>
+                <div class="form-group"><label>Garantia</label><input type="text" id="psGuarantee" value="60 Dias"/></div>
+              </div>
+              <div class="form-group"><label>Prós (1 por linha)</label><textarea id="psPros" rows="3"></textarea></div>
+              <div class="form-group"><label>Contras (1 por linha)</label><textarea id="psContras" rows="2"></textarea></div>
+              <div class="form-group"><label>Benefícios (formato: Título | Descrição)</label><textarea id="psBenefits" rows="3"></textarea></div>
+              <div class="form-group"><label>Depoimentos (formato: Nome | Texto)</label><textarea id="psTestimonials" rows="2"></textarea></div>
+              <div class="form-group"><label>FAQ (formato: Pergunta | Resposta)</label><textarea id="psFaq" rows="3"></textarea></div>
+            </div>
+
+            <!-- Tracking & Compliance -->
+            <div class="section-box">
+              <h4>4. Rastreamento & Compliance Google Ads</h4>
+              <div class="toggle-row"><span>Capturar <code>gclid / wbraid / gbraid</code> & UTMs</span><label class="switch"><input type="checkbox" id="psKeepParams" checked/><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Gerar <code>click_id</code> único e anexar no link</span><label class="switch"><input type="checkbox" id="psGenClickId" checked/><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Enviar evento ao meu Backend (sendBeacon)</span><label class="switch"><input type="checkbox" id="psUseBeacon"/><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Anti-bot básico (<code>webdriver</code>)</span><label class="switch"><input type="checkbox" id="psBotGuard" checked/><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Meta <code>noindex, nofollow</code></span><label class="switch"><input type="checkbox" id="psNoIndex" checked/><span class="slider"></span></label></div>
+              <div class="toggle-row"><span>Aviso de afiliado + Modais de Política/Termos</span><label class="switch"><input type="checkbox" id="psCompliance" checked/><span class="slider"></span></label></div>
+              <div class="form-row" style="margin-top:10px;">
+                <div class="form-group"><label>Domínio/Site (para políticas)</label><input type="text" id="psSiteName" placeholder="meu-site.com"/></div>
+                <div class="form-group"><label>E-mail de contato</label><input type="text" id="psContactEmail" placeholder="contato@meu-site.com"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Google Tag ID (opcional)</label><input type="text" id="psGtagId" placeholder="AW-XXXXXXXXX"/></div>
+                <div class="form-group"><label>Rótulo de conversão (opcional)</label><input type="text" id="psGtagLabel" placeholder="abcDEF123"/></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE PREVIEW -->
+          <div class="preview-shell">
+            <div class="preview-bar">
+              <div style="display:flex;gap:5px;" id="deviceSwitcher">
+                <button class="btn btn-sm btn-primary" data-dev="desktop">Desktop</button>
+                <button class="btn btn-sm" data-dev="tablet">Tablet</button>
+                <button class="btn btn-sm" data-dev="mobile">Mobile</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="pill pill-green" id="psSizePill">~8 KB</span>
+                <button class="btn btn-sm" id="btnOpenPreviewTab">Abrir em Nova Aba</button>
+                <button class="btn btn-sm" id="btnCopyHtmlTop">Copiar HTML</button>
+              </div>
+            </div>
+            <div class="preview-stage">
+              <div class="preview-frame-wrap" id="previewFrameWrap">
+                <iframe id="previewIframe" title="Preview da Presell" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+              </div>
+            </div>
+            <div class="sim-bar">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="color:#94a3b8;font-weight:600;">Simulador de link final (com <code>gclid</code> de teste):</span>
+                <span class="pill pill-blue" id="simClickIdBadge">click_id: ph_demo9x2</span>
+              </div>
+              <div class="sim-url" id="simFinalUrl">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: SAVED PRESELLS -->
+        <div id="ptab-saved" style="display:none;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+              <input type="text" id="savedSearch" placeholder="Filtrar presells salvas..." style="max-width:300px;"/>
+              <button class="btn btn-primary btn-sm" onclick="switchPresellTab('editor')">+ Criar Nova</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Nome</th><th>Modelo</th><th>Idioma</th><th>Rede / Param</th><th>Atualizada</th><th style="text-align:right;">Ações</th></tr>
+                </thead>
+                <tbody id="savedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: HTML CODE -->
+        <div id="ptab-code" style="display:none;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div class="card-title">Código-fonte completo (<code>index.html</code>)</div>
+                <div class="card-sub" id="codeStats">0 linhas • 0 KB</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-sm" id="btnCopyHtmlCode">Copiar Código</button>
+                <button class="btn btn-sm btn-success" id="btnDownloadFromCode">Baixar index.html</button>
+              </div>
+            </div>
+            <div class="code-box" id="htmlCodeOutput"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 7: ASSISTENTE DE CAMPANHAS ============ -->
+      <section class="view" id="view-campanhas">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Automação / <span>Assistente de Campanhas</span></div>
+            <h1 class="page-title">Assistente de Campanhas</h1>
+            <p class="page-subtitle">Gere modelos de acompanhamento do Google Ads e copie listas de palavras-chave negativas.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Modelo de Acompanhamento (Google Ads)</div>
+            <div class="form-group"><label>URL Final (domínio da sua presell)</label><input type="text" id="campUrl" value="https://exemplo.com/oferta"/></div>
+            <div class="form-group"><label>Rede / Nome da Campanha (utm_campaign)</label><input type="text" id="campTag" value="fundo_funil_01"/></div>
+            <div class="form-group">
+              <label>Sufixo da URL Final</label>
+              <div class="sim-url" id="campSuffixOut"></div>
+            </div>
+            <div class="form-group">
+              <label>Tracking Template (opcional)</label>
+              <div class="sim-url" id="campTemplateOut"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-primary btn-sm" id="btnCopySuffix">Copiar Sufixo</button>
+              <button class="btn btn-sm" id="btnCopyTemplate">Copiar Template</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Palavras-Chave Negativas Essenciais</div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <button class="btn btn-sm btn-primary" id="btnNegPt">Português</button>
+              <button class="btn btn-sm" id="btnNegEn">Inglês</button>
+              <button class="btn btn-sm btn-success" id="btnCopyNeg" style="margin-left:auto;">Copiar Lista</button>
+            </div>
+            <textarea id="negKeywordsOut" rows="9" readonly style="font-family:var(--mono);font-size:11.5px;"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 8: RASTREAMENTO ============ -->
+      <section class="view" id="view-rastreamento">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Automação / <span>Rastreamento</span></div>
+            <h1 class="page-title">Rastreamento & Conversões Offline</h1>
+            <p class="page-subtitle">Configure rotas de postback para seu backend próprio e exporte CSV de conversões para o Google Ads.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Mapeamento de Postback por Rede</div>
+            <p class="card-sub" style="margin-bottom:12px;">Use o endereço base configurado em <strong>Integrações</strong> no seu servidor VPS (FastAPI/Node).</p>
+            <div id="postbackCards" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Simulador de Webhook (Postback)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Rede</label>
+                <select id="whNetwork">
+                  <option value="clickbank">ClickBank</option>
+                  <option value="hotmart">Hotmart</option>
+                  <option value="buygoods">BuyGoods</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-primary" style="width:100%;" id="btnTestWebhook">Simular Leitura</button>
+              </div>
+            </div>
+            <div class="form-group"><label>Payload JSON simulado</label><textarea id="whPayload" rows="6" style="font-family:var(--mono);font-size:11.5px;"></textarea></div>
+            <div class="metric-box" id="whResultBox" style="font-size:12px;color:#cbd5e1;">Clique em "Simular Leitura" para testar a extração de <code>click_id</code> e valor.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="card-title">Gerador de CSV de Conversões Offline (Google Ads)</div>
+              <div class="card-sub">Formato oficial para importação agendada caso não queira aprovar API ainda.</div>
+            </div>
+            <button class="btn btn-success btn-sm" id="btnExportCsv">Baixar CSV (Google Ads)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Google Click ID (gclid)</th><th>Conversion Name</th><th>Conversion Time</th><th>Value</th><th>Currency</th></tr></thead>
+              <tbody id="csvPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 9: INTEGRAÇÕES ============ -->
+      <section class="view" id="view-integracoes">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Configurações / <span>Integrações</span></div>
+            <h1 class="page-title">Integrações da Operação Própria</h1>
+            <p class="page-subtitle">Salvo localmente no navegador — usado automaticamente pelo Gerador de Presell e Rastreamento.</p>
+          </div>
+        </div>
+        <div class="card" style="max-width:740px;">
+          <div class="form-group"><label>URL Base do seu Backend (API FastAPI / Node no VPS)</label><input type="text" id="intBackendUrl" placeholder="Ex.: api.seudominio.com"/></div>
+          <div class="form-group"><label>Token Secreto de Validação (Postback)</label><input type="text" id="intSecretToken" placeholder="Ex.: tok_9f3a8d2c..."/></div>
+          <div class="form-row">
+            <div class="form-group"><label>Google Ads Tag ID</label><input type="text" id="intGtagId" placeholder="AW-XXXXXXXXX"/></div>
+            <div class="form-group"><label>Rótulo de Conversão (padrão)</label><input type="text" id="intGtagLabel" placeholder="abcDEF123"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Câmbio USD → BRL</label><input type="number" id="intUsdBrl" step="0.01" value="5.80"/></div>
+            <div class="form-group"><label>Câmbio EUR → BRL</label><input type="number" id="intEurBrl" step="0.01" value="6.15"/></div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" id="btnSaveIntegrations">Salvar Configurações</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 10: BLOQUEADOR DE IPS ============ -->
+      <section class="view" id="view-ips">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Configurações / <span>Bloqueador de IPs</span></div>
+            <h1 class="page-title">Bloqueador de IPs & Regra Cloudflare WAF</h1>
+            <p class="page-subtitle">Monte sua lista de bloqueio e copie a expressão WAF pronta para proteger suas campanhas grátis na Cloudflare.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Regras & Lista de Bloqueio</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;">
+              <input type="text" id="ipInput" placeholder="IP ou CIDR (ex.: 185.220.101.0/24)"/>
+              <button class="btn btn-primary" id="btnAddIp">Adicionar</button>
+            </div>
+            <div class="toggle-row"><span>Bloquear bots/crawlers conhecidos (CF verified bots invertido)</span><label class="switch"><input type="checkbox" id="wafBlockBots" checked/><span class="slider"></span></label></div>
+            <div class="toggle-row"><span>Exigir parâmetro <code>gclid</code> na raiz da presell</span><label class="switch"><input type="checkbox" id="wafRequireGclid"/><span class="slider"></span></label></div>
+            <div class="toggle-row"><span>Limite máximo de cliques por IP/hora</span><input type="number" id="wafMaxHits" value="5" min="1" max="50" style="width:74px;padding:4px 8px;"/></div>
+
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;" id="ipListBox"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div class="card-title">Expressão Cloudflare WAF</div>
+              <button class="btn btn-success btn-sm" id="btnCopyWaf">Copiar Expressão</button>
+            </div>
+            <p class="card-sub" style="margin-bottom:10px;">Cole em: Security → WAF → Custom Rules → Edit expression.</p>
+            <div class="code-box" id="wafExpressionOut" style="min-height:140px;color:#34d399;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 11: BACKUP & DADOS ============ -->
+      <section class="view" id="view-backup">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Utilitários / <span>Backup & Dados</span></div>
+            <h1 class="page-title">Backup & Dados Locais</h1>
+            <p class="page-subtitle">Todos os seus dados ficam salvos neste navegador (localStorage). Exporte cópias de segurança quando quiser.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">Resumo Armazenado</div>
+            <div id="backupStats" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:#cbd5e1;"></div>
+            <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnExportJson">Exportar Backup (.json)</button>
+              <label class="btn" style="cursor:pointer;">
+                Importar Backup (.json)
+                <input type="file" id="importJsonFile" accept=".json" style="display:none;"/>
+              </label>
+              <button class="btn btn-danger" id="btnResetDemo">Restaurar Padrão</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">Sobre a Arquitetura Local</div>
+            <p style="font-size:12.5px;color:#94a3b8;line-height:1.6;">
+              Esta interface é 100% autocontida e roda direto no navegador sem depender de serviços pagos. Quando você estiver pronto para centralizar dados entre computador e celular e receber postbacks automáticos das redes de afiliados, basta conectar um servidor leve (Python + FastAPI + SQLite) no endereço informado na aba <strong>Integrações</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 12: GUIA DE DEPLOY ============ -->
+      <section class="view" id="view-deploy">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb">Páginas / Utilitários / <span>Guia de Deploy</span></div>
+            <h1 class="page-title">Guia Rápido de Hospedagem</h1>
+            <p class="page-subtitle">Como colocar suas presells no ar de graça e estruturar o próximo módulo (backend de tracking).</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">1. Hospedar Presell Grátis</div>
+            <p style="font-size:12.5px;color:#94a3b8;line-height:1.6;">
+              No <strong>Gerador de Presell</strong>, clique em <em>Baixar index.html</em>. Suba o arquivo para um projeto no <strong>Cloudflare Pages</strong> ou <strong>Vercel</strong> conectado ao seu domínio próprio. Carregamento instantâneo (&lt; 0,5s) e SSL gratuito.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">2. Próximo Módulo: Backend</div>
+            <p style="font-size:12.5px;color:#94a3b8;line-height:1.6;">
+              Suba um container leve com <strong>FastAPI + SQLite</strong> em um VPS (~R$ 25–40/mês) com 3 rotas: <code>POST /click</code> (recebe eventos da presell), <code>POST /postback/{rede}</code> (recebe vendas) e <code>GET /export-csv</code> (Google Ads).
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:8px;">3. Teste Antes de Escalar</div>
+            <p style="font-size:12.5px;color:#94a3b8;line-height:1.6;">
+              Sempre abra a presell publicada adicionando <code>?gclid=TESTE123</code> na URL, clique no botão CTA e verifique se o parâmetro da rede (<code>tid</code>, <code>sck</code> ou <code>subid</code>) chega preenchido na página de destino.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: PERSONALIZAR DASHBOARD -->
+<div class="modal-backdrop" id="modalPersonalize">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Personalizar Dashboard</h3>
+      <button class="icon-btn" onclick="closeModal('modalPersonalize')">✕</button>
+    </div>
+    <div class="form-group"><label>Nome de exibição na saudação (opcional)</label><input type="text" id="prefName" placeholder="Ex.: Carlos (deixe vazio para só 'Boa tarde!')"/></div>
+    <div class="form-row">
+      <div class="form-group"><label>Meta Mensal (R$)</label><input type="number" id="prefGoal" step="100" value="10000"/></div>
+      <div class="form-group"><label>Progresso Atual (R$)</label><input type="number" id="prefGoalCurrent" step="0.01" value="8764.29"/></div>
+    </div>
+    <div class="toggle-row" style="margin-top:6px;">
+      <span>Modo Demonstração (exibir métricas exemplo no Dashboard)</span>
+      <label class="switch"><input type="checkbox" id="prefDemoMode" checked/><span class="slider"></span></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modalPersonalize')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSavePrefs">Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PRODUTO -->
+<div class="modal-backdrop" id="modalProduct">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalProductTitle">Novo Produto</h3>
+      <button class="icon-btn" onclick="closeModal('modalProduct')">✕</button>
+    </div>
+    <input type="hidden" id="editProdId"/>
+    <div class="form-group"><label>Nome do Produto / Oferta</label><input type="text" id="mProdName" placeholder="Ex.: Oferta Saúde Alpha"/></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rede</label>
+        <select id="mProdNet">
+          <option value="ClickBank">ClickBank</option>
+          <option value="Hotmart">Hotmart</option>
+          <option value="BuyGoods">BuyGoods</option>
+          <option value="Kiwify">Kiwify</option>
+          <option value="Digistore24">Digistore24</option>
+          <option value="Outra">Outra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="mProdStatus">
+          <option value="Ativo">Ativo</option>
+          <option value="Teste">Teste</option>
+          <option value="Pausado">Pausado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Moeda</label>
+        <select id="mProdCurr"><option value="USD">USD</option><option value="BRL">BRL</option><option value="EUR">EUR</option></select>
+      </div>
+      <div class="form-group"><label>Comissão</label><input type="number" id="mProdComm" step="0.01" value="120"/></div>
+    </div>
+    <div class="form-group"><label>Faturamento no Mês (R$ - exibido no ranking)</label><input type="number" id="mProdRev" step="0.01" value="0"/></div>
+    <div class="form-group"><label>Link de Afiliado</label><input type="url" id="mProdUrl" placeholder="Cole seu link de afiliado"/></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modalProduct')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveProduct">Salvar Produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CUSTO -->
+<div class="modal-backdrop" id="modalCost">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Registrar Custo</h3>
+      <button class="icon-btn" onclick="closeModal('modalCost')">✕</button>
+    </div>
+    <div class="form-group"><label>Descrição</label><input type="text" id="mCostDesc" placeholder="Ex.: Campanha Search - Produto X"/></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="mCostCat"><option value="Anúncios">Anúncios</option><option value="Infraestrutura">Infraestrutura</option><option value="Ferramentas">Ferramentas</option></select>
+      </div>
+      <div class="form-group"><label>Data</label><input type="date" id="mCostDate" value="2026-12-26"/></div>
+    </div>
+    <div class="form-group"><label>Valor (R$)</label><input type="number" id="mCostVal" step="0.01" value="0"/></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modalCost')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSaveCost">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHART FULLSCREEN -->
+<div class="modal-backdrop" id="modalChartExpand">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3>Visão Geral — Gráfico Expandido</h3>
+      <button class="icon-btn" onclick="closeModal('modalChartExpand')">✕</button>
+    </div>
+    <div style="height:440px;position:relative;" id="chartStageModal">
+      <canvas id="overviewCanvasModal"></canvas>
+      <div class="chart-tooltip" id="overviewTooltipModal"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ==========================================================
+   ESTADO GLOBAL & PERSISTÊNCIA (localStorage)
+   ========================================================== */
+const STORE_KEY = 'presellhub_state_v1';
+
+const I18N_PRESELL = {
+  'pt-BR': {
+    badge: 'Oferta Oficial • Acesso Verificado',
+    cookies: { h: 'Aviso de Cookies', s: 'Este site utiliza cookies para garantir a melhor experiência de navegação e validar descontos regionais ativos.', cta: 'Aceitar e Continuar', alt: 'Fechar' },
+    age: { h: 'Você tem 18 anos ou mais?', s: 'O conteúdo desta página oficial é destinado exclusivamente a maiores de idade. Confirme para continuar.', cta: 'Sim, tenho +18 anos', alt: 'Não, sair' },
+    country: { h: 'Selecione seu País', s: 'Confirme sua região abaixo para visualizar disponibilidade de entrega e condições oficiais.', cta: 'Continuar', alt: '' },
+    gender: { h: 'Personalize sua experiência', s: 'Selecione seu perfil para acessar a apresentação oficial mais adequada para você.', cta: 'Masculino', alt: 'Feminino' },
+    coupon: { h: 'Desconto Especial Ativado!', s: 'Você desbloqueou uma condição promocional por tempo limitado direto na página oficial do fabricante.', cta: 'Resgatar Desconto Agora', alt: 'Ver condições' },
+    review: { h: 'Análise Completa: Vale a Pena em 2026?', s: 'Avaliamos fórmula, garantia, avaliações reais e custo-benefício antes de recomendar o acesso à oferta oficial.', cta: 'Ir para o Site Oficial', alt: 'Garantia Oficial' },
+    affiliateNote: 'Aviso de Afiliado: Este site é uma página informativa independente. Podemos receber comissão por compras realizadas através dos links aqui indicados, sem custo adicional para você.',
+    privacy: 'Política de Privacidade', terms: 'Termos de Uso', contact: 'Contato',
+    prosTitle: 'Pontos Positivos', consTitle: 'Pontos de Atenção', benTitle: 'Destaques e Benefícios',
+    testTitle: 'Relatos de Quem Usou', faqTitle: 'Perguntas Frequentes',
+    couponLabel: 'Seu cupom reservado:', copyBtn: 'Copiar', copied: 'Copiado!', timerLabel: 'Condição expira em:'
+  },
+  'en-US': {
+    badge: 'Official Offer • Verified Access',
+    cookies: { h: 'Cookie Notice', s: 'We use cookies to improve your browsing experience and confirm active regional discount availability.', cta: 'Accept & Continue', alt: 'Close' },
+    age: { h: 'Are you 18 years or older?', s: 'This official presentation is intended for adults only. Please confirm your age to continue.', cta: 'Yes, I am 18+', alt: 'No, exit' },
+    country: { h: 'Select Your Country', s: 'Choose your region below to check local shipping availability and official bundle pricing.', cta: 'Continue', alt: '' },
+    gender: { h: 'Personalize Your Experience', s: 'Select your profile to view the most relevant official presentation.', cta: 'Male', alt: 'Female' },
+    coupon: { h: 'Special Discount Unlocked!', s: 'A limited-time promotional offer is ready directly on the official manufacturer page.', cta: 'Claim Discount Now', alt: 'See details' },
+    review: { h: 'Full Review: Is It Worth It in 2026?', s: 'We evaluated ingredients, guarantee terms, customer feedback and pricing before linking to the official website.', cta: 'Visit Official Website', alt: 'Official Guarantee' },
+    affiliateNote: 'Affiliate Disclosure: This is an independent informational page. We may earn a commission when you purchase through links on this page at no extra cost to you.',
+    privacy: 'Privacy Policy', terms: 'Terms of Use', contact: 'Contact',
+    prosTitle: 'What We Like', consTitle: 'Things to Consider', benTitle: 'Key Benefits',
+    testTitle: 'Customer Feedback', faqTitle: 'Frequently Asked Questions',
+    couponLabel: 'Reserved coupon code:', copyBtn: 'Copy', copied: 'Copied!', timerLabel: 'Offer expires in:'
+  },
+  'es-ES': {
+    badge: 'Oferta Oficial • Acceso Verificado',
+    cookies: { h: 'Aviso de Cookies', s: 'Utilizamos cookies para mejorar su experiencia y confirmar los descuentos activos en su región.', cta: 'Aceptar y Continuar', alt: 'Cerrar' },
+    age: { h: '¿Tiene 18 años o más?', s: 'El contenido de esta presentación oficial está dirigido únicamente a mayores de edad.', cta: 'Sí, tengo +18', alt: 'No, salir' },
+    country: { h: 'Seleccione su País', s: 'Confirme su ubicación para consultar la disponibilidad de envío y ofertas oficiales.', cta: 'Continuar', alt: '' },
+    gender: { h: 'Personalice su experiencia', s: 'Seleccione su perfil para ver la presentación oficial recomendada.', cta: 'Hombre', alt: 'Mujer' },
+    coupon: { h: '¡Descuento Especial Activado!', s: 'Has desbloqueado una oferta por tiempo limitado directamente en la web oficial.', cta: 'Reclamar Descuento', alt: 'Ver detalles' },
+    review: { h: 'Análisis Completo 2026: ¿Vale la Pena?', s: 'Revisamos garantía, beneficios y opiniones antes de dirigirle al sitio oficial.', cta: 'Ir al Sitio Oficial', alt: 'Garantía Oficial' },
+    affiliateNote: 'Aviso de Afiliado: Esta página es informativa e independiente. Podemos recibir comisión sin costo adicional para usted.',
+    privacy: 'Privacidad', terms: 'Términos', contact: 'Contacto',
+    prosTitle: 'Ventajas', consTitle: 'A Considerar', benTitle: 'Beneficios Clave',
+    testTitle: 'Opiniones', faqTitle: 'Preguntas Frecuentes',
+    couponLabel: 'Cupón reservado:', copyBtn: 'Copiar', copied: '¡Copiado!', timerLabel: 'Expira en:'
+  },
+  'de-DE': {
+    badge: 'Offizielles Angebot • Geprüfter Zugang',
+    cookies: { h: 'Cookie-Hinweis', s: 'Wir verwenden Cookies, um die Nutzung zu optimieren und aktive Rabatte zu bestätigen.', cta: 'Akzeptieren & Weiter', alt: 'Schließen' },
+    age: { h: 'Sind Sie 18 Jahre oder älter?', s: 'Diese Präsentation richtet sich ausschließlich an Erwachsene.', cta: 'Ja, ich bin 18+', alt: 'Nein' },
+    country: { h: 'Land auswählen', s: 'Bestätigen Sie Ihr Land für Lieferinformationen und aktuelle Preise.', cta: 'Weiter', alt: '' },
+    gender: { h: 'Auswahl anpassen', s: 'Wählen Sie Ihr Profil für die passende offizielle Seite.', cta: 'Männlich', alt: 'Weiblich' },
+    coupon: { h: 'Sonderrabatt aktiviert!', s: 'Ein zeitlich begrenztes Angebot ist auf der offiziellen Website verfügbar.', cta: 'Rabatt sichern', alt: 'Details' },
+    review: { h: 'Erfahrungsbericht 2026: Lohnt es sich?', s: 'Wir haben Garantie, Vorteile und Kundenfeedback geprüft.', cta: 'Zur offiziellen Website', alt: 'Garantie' },
+    affiliateNote: 'Hinweis: Unabhängige Informationsseite. Wir erhalten ggf. eine Provision ohne Mehrkosten für Sie.',
+    privacy: 'Datenschutz', terms: 'AGB', contact: 'Kontakt',
+    prosTitle: 'Vorteile', consTitle: 'Nachteile', benTitle: 'Wichtigste Vorteile',
+    testTitle: 'Kundenstimmen', faqTitle: 'Häufige Fragen',
+    couponLabel: 'Gutscheincode:', copyBtn: 'Kopieren', copied: 'Kopiert!', timerLabel: 'Endet in:'
+  },
+  'fr-FR': {
+    badge: 'Offre Officielle • Accès Vérifié',
+    cookies: { h: 'Avis sur les Cookies', s: 'Nous utilisons des cookies pour améliorer votre navigation et vérifier les remises disponibles.', cta: 'Accepter et Continuer', alt: 'Fermer' },
+    age: { h: 'Avez-vous 18 ans ou plus ?', s: 'Cette page officielle est réservée aux adultes.', cta: 'Oui, 18 ans et +', alt: 'Non' },
+    country: { h: 'Sélectionnez votre Pays', s: 'Confirmez votre région pour vérifier la livraison et les tarifs.', cta: 'Continuer', alt: '' },
+    gender: { h: 'Personnaliser', s: 'Choisissez votre profil pour accéder à la présentation officielle.', cta: 'Homme', alt: 'Femme' },
+    coupon: { h: 'Réduction Spéciale Activée !', s: 'Une offre limitée est disponible directement sur le site officiel.', cta: 'Profiter de l’Offre', alt: 'Détails' },
+    review: { h: 'Avis Complet 2026 : Est-ce Efficace ?', s: 'Analyse des avantages, de la garantie et des retours clients.', cta: 'Aller sur le Site Officiel', alt: 'Garantie' },
+    affiliateNote: 'Mention : Page informative indépendante. Une commission peut être perçue sans surcoût pour vous.',
+    privacy: 'Confidentialité', terms: 'Conditions', contact: 'Contact',
+    prosTitle: 'Points Forts', consTitle: 'Points d’Attention', benTitle: 'Avantages Clés',
+    testTitle: 'Témoignages', faqTitle: 'Questions Fréquentes',
+    couponLabel: 'Code promo :', copyBtn: 'Copier', copied: 'Copié !', timerLabel: 'Expire dans :'
+  },
+  'it-IT': {
+    badge: 'Offerta Ufficiale • Accesso Verificato',
+    cookies: { h: 'Avviso sui Cookie', s: 'Utilizziamo i cookie per migliorare la navigazione e verificare le offerte disponibili.', cta: 'Accetta e Continua', alt: 'Chiudi' },
+    age: { h: 'Hai 18 anni o più?', s: 'Questa pagina ufficiale è riservata a un pubblico adulto.', cta: 'Sì, ho 18+ anni', alt: 'No' },
+    country: { h: 'Seleziona il tuo Paese', s: 'Conferma la tua regione per disponibilità e sconti ufficiali.', cta: 'Continua', alt: '' },
+    gender: { h: 'Personalizza esperienza', s: 'Seleziona il profilo per continuare verso la presentazione.', cta: 'Uomo', alt: 'Donna' },
+    coupon: { h: 'Sconto Speciale Attivo!', s: 'Un’offerta a tempo limitato è pronta sul sito ufficiale.', cta: 'Attiva lo Sconto', alt: 'Dettagli' },
+    review: { h: 'Recensione Completa 2026', s: 'Abbiamo analizzato garanzia, vantaggi e opinioni reali.', cta: 'Vai al Sito Ufficiale', alt: 'Garanzia' },
+    affiliateNote: 'Avviso: Pagina informativa indipendente. Potremmo ricevere una commissione senza costi extra.',
+    privacy: 'Privacy', terms: 'Termini', contact: 'Contatti',
+    prosTitle: 'Punti di Forza', consTitle: 'Da Considerare', benTitle: 'Benefici Principali',
+    testTitle: 'Recensioni', faqTitle: 'Domande Frequenti',
+    couponLabel: 'Codice sconto:', copyBtn: 'Copia', copied: 'Copiato!', timerLabel: 'Scade tra:'
+  }
+};
+
+function defaultState() {
+  return {
+    prefs: {
+      name: '',
+      goalTarget: 10000,
+      goalCurrent: 8764.29,
+      demoMode: true,
+      privacy: false
+    },
+    integrations: {
+      backendUrl: '',
+      secretToken: '',
+      gtagId: '',
+      gtagLabel: '',
+      usdBrl: 5.80,
+      eurBrl: 6.15
+    },
+    products: [
+      { id: 'p1', name: 'Oferta Saúde Alpha', network: 'ClickBank', currency: 'USD', commission: 145, revenueMonth: 18420.50, url: 'https://exemplo.com/alpha', status: 'Ativo' },
+      { id: 'p2', name: 'Programa Fitness Pro', network: 'BuyGoods', currency: 'USD', commission: 118, revenueMonth: 12840.00, url: 'https://exemplo.com/fitness', status: 'Ativo' },
+      { id: 'p3', name: 'Guia Digital Focus', network: 'Hotmart', currency: 'BRL', commission: 197, revenueMonth: 4925.00, url: 'https://exemplo.com/focus', status: 'Teste' }
+    ],
+    costs: [
+      { id: 'c1', desc: 'VPS Linux (Tracking API)', category: 'Infraestrutura', date: '2026-12-05', value: 38.90 },
+      { id: 'c2', desc: 'Domínio .com (anual/rateio)', category: 'Infraestrutura', date: '2026-12-08', value: 5.50 },
+      { id: 'c3', desc: 'Google Ads - Oferta Saúde Alpha', category: 'Anúncios', date: '2026-12-24', value: 185.00 },
+      { id: 'c4', desc: 'Google Ads - Teste Programa Fitness', category: 'Anúncios', date: '2026-12-26', value: 94.40 }
+    ],
+    calendar: {
+      '2026-12-24': { clicks: 3, sales: 0, revenue: 0, spend: 12.5, note: 'Início validação campanha Search' },
+      '2026-12-25': { clicks: 3, sales: 0, revenue: 0, spend: 14.0, note: 'Ajuste de negativas' },
+      '2026-12-26': { clicks: 4, sales: 0, revenue: 0, spend: 18.0, note: 'Teste variação A de cookies' }
+    },
+    ips: ['185.220.101.0/24', '45.142.120.10'],
+    waf: { blockBots: true, requireGclid: false, maxHits: 5 },
+    presells: [
+      {
+        id: 'ps_demo_1',
+        name: 'Cookies EN — Oferta Saúde Alpha (vA)',
+        tpl: 'cookies',
+        lang: 'en-US',
+        network: 'tid',
+        customParam: 'extclid',
+        variant: 'vA',
+        productId: 'p1',
+        prodName: 'Alpha Wellness Formula',
+        badge: 'Official Offer • Verified Access',
+        headline: 'Cookie Notice',
+        subheadline: 'We use cookies to improve your browsing experience and confirm active regional discount availability.',
+        cta: 'Accept & Continue',
+        ctaAlt: 'Close',
+        theme: 'light',
+        color: '#16a34a',
+        imgUrl: '',
+        affiliateUrl: 'https://exemplo.com/alpha',
+        altUrl: '',
+        couponCode: 'SAVE20',
+        timerMins: 15,
+        rating: 4.8,
+        guarantee: '60 Days',
+        pros: 'Formula backed by transparent label\n60-day money-back guarantee\nDirect discount on multi-bottle bundles',
+        cons: 'Sold exclusively on the official website\nLimited stock during promotions',
+        benefits: 'Clean Daily Support | Formulated for consistent daily use.\nSimple Routine | Takes less than 30 seconds a day.\nFull Guarantee | Risk-free testing period.',
+        testimonials: 'Mark T. | Fast delivery and very clear order tracking.\nSarah L. | Bought the 3-bottle kit and loved the experience.',
+        faq: 'Is it safe to buy online? | Yes, checkout is handled on the official encrypted platform.\nHow does the guarantee work? | Contact official support within 60 days for a refund.',
+        keepParams: true, genClickId: true, useBeacon: false, botGuard: true, noIndex: true, compliance: true,
+        siteName: 'reviews-hub.example', contactEmail: 'contact@reviews-hub.example',
+        gtagId: '', gtagLabel: '',
+        updatedAt: '2026-12-26 14:15'
+      },
+      {
+        id: 'ps_demo_2',
+        name: 'Review PT — Guia Digital Focus (vB)',
+        tpl: 'review',
+        lang: 'pt-BR',
+        network: 'sck',
+        customParam: 'extclid',
+        variant: 'vB',
+        productId: 'p3',
+        prodName: 'Guia Digital Focus',
+        badge: 'Análise Independente • 2026',
+        headline: 'Guia Digital Focus Vale a Pena? Análise Completa',
+        subheadline: 'Avaliamos o conteúdo, método prático, garantia de 7 dias e avaliações de alunos antes de indicar o acesso oficial.',
+        cta: 'Acessar Página Oficial',
+        ctaAlt: 'Garantia de 7 dias',
+        theme: 'soft',
+        color: '#2563eb',
+        imgUrl: '',
+        affiliateUrl: 'https://exemplo.com/focus',
+        altUrl: '',
+        couponCode: 'FOCUS10',
+        timerMins: 10,
+        rating: 4.8,
+        guarantee: '7 Dias',
+        pros: 'Passo a passo objetivo e fácil de aplicar\nAcesso imediato após confirmação\nGarantia incondicional de 7 dias',
+        cons: 'Exige dedicação diária para resultados\nVenda apenas pelo link oficial',
+        benefits: 'Método Organizado | Estrutura simples dividida por módulos práticos.\nMaterial Complementar | Checklists prontos para execução.\nSuporte Dedicado | Canal direto com a equipe produtora.',
+        testimonials: 'Rafael M. | Em uma semana consegui organizar toda minha rotina.\nJuliana P. | Direto ao ponto, sem enrolação.',
+        faq: 'Como recebo o acesso? | O envio é automático por e-mail logo após a aprovação.\nExiste garantia? | Sim, garantia total de 7 dias direto na plataforma.',
+        keepParams: true, genClickId: true, useBeacon: false, botGuard: true, noIndex: true, compliance: true,
+        siteName: 'portal-reviews.example', contactEmail: 'contato@portal-reviews.example',
+        gtagId: '', gtagLabel: '',
+        updatedAt: '2026-12-26 14:40'
+      }
+    ]
+  };
+}
+
+let state = loadState();
+let activePresellId = null;
+let currentCostFilter = 'Todos';
+let currentCalDay = '2026-12-26';
+let currentNegLang = 'pt';
+let seriesVisible = { visitors: true, conversions: true, revenue: true };
+let activeChartPoints = [];
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('Espaço do navegador quase cheio (evite imagens grandes em Base64).', 'error');
+  }
+}
+
+/* ==========================================================
+   HELPERS
+   ========================================================== */
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtBRL(n) {
+  const num = Number(n) || 0;
+  return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function toast(msg, type = 'success') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type === 'error' ? 'error' : type === 'info' ? 'info' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2800);
+}
+
+function copyText(txt, label = 'Copiado!') {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(() => toast(label)).catch(() => fallbackCopy(txt, label));
+  } else {
+    fallbackCopy(txt, label);
+  }
+}
+function fallbackCopy(txt, label) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(label); } catch (e) { toast('Não foi possível copiar', 'error'); }
+  ta.remove();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Math.random().toString(36).slice(2, 9);
+}
+
+function safeDownload(filename, content, mime = 'text/html;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+
+/* ==========================================================
+   NAVIGATION & SHELL
+   ========================================================== */
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === name);
+  });
+
+  // Close mobile drawer
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.remove('show');
+
+  // Re-render dynamic views
+  if (name === 'dashboard') { renderDashboard(); requestAnimationFrame(() => drawAllCharts()); }
+  if (name === 'calendario') renderCalendar();
+  if (name === 'produtos') renderProducts();
+  if (name === 'custos') renderCosts();
+  if (name === 'calculadora') updateCalc();
+  if (name === 'presell') { populateProductDropdown(); updatePresellPreview(); renderSavedPresells(); }
+  if (name === 'campanhas') updateCampaignHelper();
+  if (name === 'rastreamento') renderTracking();
+  if (name === 'integracoes') loadIntegrationsForm();
+  if (name === 'ips') renderIps();
+  if (name === 'backup') renderBackupStats();
+}
+
+document.getElementById('sidebarNav').addEventListener('click', (e) => {
+  const subBtn = e.target.closest('.nav-sub-btn');
+  if (subBtn) {
+    if (subBtn.dataset.costFilter) currentCostFilter = subBtn.dataset.costFilter;
+    switchView(subBtn.dataset.view);
+    return;
+  }
+  const item = e.target.closest('.nav-item');
+  if (!item) return;
+  const subId = item.dataset.toggleSub;
+  if (subId) {
+    const sub = document.getElementById(subId);
+    const chev = item.querySelector('.nav-chevron');
+    if (sub) {
+      const open = sub.classList.toggle('open');
+      if (chev) chev.classList.toggle('open', open);
+    }
+  }
+  if (item.dataset.view) switchView(item.dataset.view);
+});
+
+document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 960) {
+    sb.classList.toggle('mobile-open');
+    document.getElementById('sidebarBackdrop').classList.toggle('show');
+  } else {
+    sb.classList.toggle('collapsed');
+    setTimeout(() => drawAllCharts(), 250);
+  }
+});
+document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebarBackdrop').classList.remove('show');
+});
+
+/* Privacy Toggle */
+function togglePrivacy() {
+  state.prefs.privacy = !state.prefs.privacy;
+  saveState();
+  applyPrivacy();
+}
+function applyPrivacy() {
+  document.body.classList.toggle('privacy-on', !!state.prefs.privacy);
+}
+document.getElementById('btnPrivacy').addEventListener('click', togglePrivacy);
+document.getElementById('goalPillBtn').addEventListener('click', openPersonalizeModal);
+document.getElementById('avatarBtn').addEventListener('click', openPersonalizeModal);
+document.getElementById('btnPersonalize').addEventListener('click', openPersonalizeModal);
+
+function openPersonalizeModal() {
+  document.getElementById('prefName').value = state.prefs.name || '';
+  document.getElementById('prefGoal').value = state.prefs.goalTarget || 10000;
+  document.getElementById('prefGoalCurrent').value = state.prefs.goalCurrent || 0;
+  document.getElementById('prefDemoMode').checked = !!state.prefs.demoMode;
+  openModal('modalPersonalize');
+}
+document.getElementById('btnSavePrefs').addEventListener('click', () => {
+  state.prefs.name = document.getElementById('prefName').value.trim();
+  state.prefs.goalTarget = Math.max(1, Number(document.getElementById('prefGoal').value) || 10000);
+  state.prefs.goalCurrent = Math.max(0, Number(document.getElementById('prefGoalCurrent').value) || 0);
+  state.prefs.demoMode = document.getElementById('prefDemoMode').checked;
+  saveState();
+  closeModal('modalPersonalize');
+  renderDashboard();
+  toast('Preferências atualizadas!');
+});
+
+/* ==========================================================
+   VIEW 1: DASHBOARD & DUAL-AXIS CHART
+   ========================================================== */
+function getPeriodData(period) {
+  if (!state.prefs.demoMode) {
+    // Agrega dados reais inseridos manualmente no Calendário e Custos
+    const entries = Object.entries(state.calendar).sort();
+    const slice = period === 'today' ? entries.slice(-1)
+      : period === 'week' ? entries.slice(-7)
+      : entries;
+    const labels = slice.map(([d]) => d.slice(8) + '/' + d.slice(5, 7));
+    const visitors = slice.map(([, v]) => Number(v.clicks) || 0);
+    const conversions = slice.map(([, v]) => Number(v.sales) || 0);
+    const revenue = slice.map(([, v]) => Number(v.revenue) || 0);
+    const spend = slice.reduce((a, [, v]) => a + (Number(v.spend) || 0), 0);
+    const totVis = visitors.reduce((a, b) => a + b, 0);
+    const totConv = conversions.reduce((a, b) => a + b, 0);
+    const totRev = revenue.reduce((a, b) => a + b, 0);
+    return {
+      labels: labels.length ? labels : ['24/12', '25/12', '26/12'],
+      visitors: visitors.length ? visitors : [0, 0, 0],
+      conversions: conversions.length ? conversions : [0, 0, 0],
+      revenue: revenue.length ? revenue : [0, 0, 0],
+      totVis, totConv, totRev, spend,
+      tracked: totConv, untracked: 0,
+      ctr: totVis ? 3.4 : null
+    };
+  }
+
+  // Modo demonstração fiel à referência visual
+  const sets = {
+    today: {
+      labels: ['08h', '11h', '14h', '17h'],
+      visitors: [1, 1, 2, 0],
+      conversions: [0, 0, 0, 0],
+      revenue: [0, 0, 0, 0],
+      totVis: 4, totConv: 0, totRev: 0, spend: 0, tracked: 0, untracked: 0, ctr: null
+    },
+    week: {
+      labels: ['24/12', '25/12', '26/12'],
+      visitors: [3, 3, 4],
+      conversions: [0, 0, 0],
+      revenue: [0, 0, 0],
+      totVis: 10, totConv: 0, totRev: 0, spend: 0, tracked: 0, untracked: 0, ctr: null
+    },
+    month: {
+      labels: ['05/12', '10/12', '15/12', '20/12', '26/12'],
+      visitors: [42, 68, 95, 112, 138],
+      conversions: [1, 2, 4, 3, 5],
+      revenue: [840, 1680, 3290, 2450, 4120],
+      totVis: 455, totConv: 15, totRev: 12380, spend: 3140.50, tracked: 13, untracked: 2, ctr: 4.82
+    },
+    '30d': {
+      labels: ['01/12', '08/12', '15/12', '22/12', '26/12'],
+      visitors: [88, 124, 155, 140, 162],
+      conversions: [2, 3, 5, 4, 6],
+      revenue: [1520, 2490, 4050, 3180, 4980],
+      totVis: 669, totConv: 20, totRev: 16220, spend: 4320.00, tracked: 18, untracked: 2, ctr: 5.12
+    }
+  };
+  return sets[period] || sets.week;
+}
+
+function kpiCardHtml(o) {
+  const isMuted = o.val === 'Sem dados';
+  return `<div class="kpi-card" style="--accent:${o.accent}">
+    <div class="kpi-top">${escHtml(o.title)} <span class="info-dot" title="${escHtml(o.tip || o.title)}">i</span></div>
+    <div class="kpi-val ${isMuted ? 'muted' : ''} ${o.money && !isMuted ? 'money' : ''}">${escHtml(o.val)}</div>
+    ${o.extra ? `<div class="kpi-extra ${o.money ? 'money' : ''}">${escHtml(o.extra)}</div>` : ''}
+    ${o.trend ? `<div class="kpi-trend">↗ ${escHtml(o.trend)}</div>` : ''}
+  </div>`;
+}
+
+function renderDashboard() {
+  const hr = new Date().getHours();
+  const sal = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('dashGreeting').textContent = state.prefs.name
+    ? `${sal}, ${state.prefs.name}!`
+    : `${sal}!`;
+
+  const pct = Math.min(100, (state.prefs.goalCurrent / state.prefs.goalTarget) * 100);
+  document.getElementById('goalValuesText').textContent = `${fmtBRL(state.prefs.goalCurrent)} / ${fmtBRL(state.prefs.goalTarget)}`;
+  document.getElementById('goalBarFill').style.width = pct.toFixed(1) + '%';
+
+  const period = document.getElementById('periodSelect').value;
+  const d = getPeriodData(period);
+  const convRate = d.totVis > 0 ? ((d.totConv / d.totVis) * 100).toFixed(2) + '%' : '0.00%';
+  const trackRate = d.totConv > 0 ? ((d.tracked / d.totConv) * 100).toFixed(1) + '%' : '0.0%';
+  const ticket = d.totConv > 0 ? d.totRev / d.totConv : 0;
+  const roas = d.spend > 0 ? (d.totRev / d.spend).toFixed(2) + 'x' : 'Sem dados';
+  const cpc = d.spend > 0 && d.totVis > 0 ? fmtBRL(d.spend / d.totVis) : 'Sem dados';
+  const ctr = d.ctr != null ? d.ctr.toFixed(2) + '%' : 'Sem dados';
+  const cpa = d.spend > 0 && d.totConv > 0 ? fmtBRL(d.spend / d.totConv) : 'Sem dados';
+
+  document.getElementById('kpiRow1').innerHTML = [
+    kpiCardHtml({ title: 'Visitantes', val: d.totVis.toLocaleString('pt-BR'), trend: d.totVis ? '100.0%' : '0.0%', accent: '#22c55e', tip: 'Cliques únicos nas suas presells' }),
+    kpiCardHtml({ title: 'Faturamento', val: fmtBRL(d.totRev), money: true, trend: d.totRev ? '18.4%' : '0.0%', accent: '#8b5cf6', tip: 'Comissões aprovadas no período' }),
+    kpiCardHtml({ title: 'Conversões', val: String(d.totConv), trend: d.totConv ? '12.0%' : '0.0%', accent: '#3b82f6', tip: 'Vendas aprovadas via postback' }),
+    kpiCardHtml({ title: 'Taxa de conversão', val: convRate, trend: d.totConv ? '1.8%' : '0.0%', accent: '#10b981', tip: 'Conversões divididas por visitantes' })
+  ].join('');
+
+  document.getElementById('kpiRow2').innerHTML = [
+    kpiCardHtml({ title: 'Vendas Rastreadas', val: String(d.tracked), extra: fmtBRL(d.tracked * ticket), money: true, trend: '0.0%', accent: '#22c55e', tip: 'Vendas vinculadas a um gclid' }),
+    kpiCardHtml({ title: 'Vendas não Rastreadas', val: String(d.untracked), extra: fmtBRL(d.untracked * ticket), money: true, trend: '0.0%', accent: '#ef4444', tip: 'Vendas recebidas sem click_id' }),
+    kpiCardHtml({ title: 'Taxa de Rastreio', val: trackRate, trend: '0.0%', accent: '#06b6d4', tip: '% de vendas atribuídas corretamente' }),
+    kpiCardHtml({ title: 'Ticket Médio', val: fmtBRL(ticket), money: true, trend: '0.0%', accent: '#10b981', tip: 'Valor médio por comissão aprovada' })
+  ].join('');
+
+  document.getElementById('kpiRow3').innerHTML = [
+    kpiCardHtml({ title: 'Investimento', val: fmtBRL(d.spend), money: true, accent: '#3b82f6', tip: 'Gasto em anúncios no período' }),
+    kpiCardHtml({ title: 'ROAS', val: roas, accent: '#8b5cf6', tip: 'Faturamento / Investimento' }),
+    kpiCardHtml({ title: 'CPC médio', val: cpc, money: cpc !== 'Sem dados', accent: '#f59e0b', tip: 'Custo médio por clique' }),
+    kpiCardHtml({ title: 'CTR', val: ctr, accent: '#0891b2', tip: 'Taxa de cliques no anúncio' }),
+    kpiCardHtml({ title: 'CPA', val: cpa, money: cpa !== 'Sem dados', accent: '#ea580c', tip: 'Custo por venda aprovada' })
+  ].join('');
+
+  // Ranking / Desempenho por Produto
+  const sortedProds = [...state.products].sort((a, b) => (Number(b.revenueMonth) || 0) - (Number(a.revenueMonth) || 0));
+  const medals = ['🥇', '🥈', '🥉'];
+  const listEl = document.getElementById('rankingList');
+  if (!sortedProds.length) {
+    listEl.innerHTML = `<div style="padding:28px 10px;text-align:center;color:#64748b;font-size:12px;">Nenhum produto cadastrado ainda.</div>`;
+  } else {
+    listEl.innerHTML = sortedProds.slice(0, 8).map((p, idx) => `
+      <div class="rank-row ${idx > 2 ? 'muted-val' : ''}">
+        <span class="rank-pos">${idx < 3 ? medals[idx] : idx + 1}</span>
+        <span class="rank-dot">${escHtml((p.network || 'P')[0])}</span>
+        <span class="rank-name" title="${escHtml(p.name)}">${escHtml(p.name)}</span>
+        <span class="rank-val money">${fmtBRL(p.revenueMonth)}</span>
+      </div>
+    `).join('');
+  }
+  const sumProds = sortedProds.reduce((acc, p) => acc + (Number(p.revenueMonth) || 0), 0);
+  document.getElementById('rankSummaryLabel').textContent = state.prefs.name ? `${state.prefs.name} (total)` : 'Sua operação (total)';
+  document.getElementById('rankSummaryValue').textContent = fmtBRL(sumProds);
+}
+
+document.getElementById('periodSelect').addEventListener('change', () => {
+  renderDashboard();
+  drawAllCharts();
+});
+
+document.getElementById('chartLegend').addEventListener('click', (e) => {
+  const pill = e.target.closest('.legend-pill');
+  if (!pill) return;
+  const key = pill.dataset.series;
+  seriesVisible[key] = !seriesVisible[key];
+  pill.classList.toggle('off', !seriesVisible[key]);
+  drawAllCharts();
+});
+
+document.getElementById('btnExpandChart').addEventListener('click', () => {
+  openModal('modalChartExpand');
+  setTimeout(() => drawDualAxisChart('overviewCanvasModal', 'overviewTooltipModal'), 50);
+});
+
+function drawAllCharts() {
+  drawDualAxisChart('overviewCanvas', 'overviewTooltip');
+  if (document.getElementById('modalChartExpand').classList.contains('open')) {
+    drawDualAxisChart('overviewCanvasModal', 'overviewTooltipModal');
+  }
+}
+
+function drawDualAxisChart(canvasId, tooltipId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const parent = canvas.parentElement;
+  const rect = parent.getBoundingClientRect();
+  if (rect.width < 40 || rect.height < 40) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width, h = rect.height;
+  const pad = { top: 14, right: 62, bottom: 28, left: 38 };
+  const pw = w - pad.left - pad.right;
+  const ph = h - pad.top - pad.bottom;
+
+  const period = document.getElementById('periodSelect').value;
+  const d = getPeriodData(period);
+  const n = d.labels.length;
+
+  const maxCount = Math.max(
+    4,
+    seriesVisible.visitors ? Math.max(...d.visitors, 0) : 0,
+    seriesVisible.conversions ? Math.max(...d.conversions, 0) : 0
+  );
+  const leftMax = maxCount <= 4 ? 4 : Math.ceil(maxCount * 1.15);
+
+  const rawRevMax = seriesVisible.revenue ? Math.max(...d.revenue, 0) : 0;
+  const rightMax = rawRevMax <= 0 ? 1 : Math.ceil(rawRevMax * 1.15);
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Horizontal gridlines & labels
+  const steps = 8;
+  ctx.font = '10.5px Inter, system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= steps; i++) {
+    const y = pad.top + ph - (i / steps) * ph;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+
+    const lv = (leftMax * i) / steps;
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'right';
+    ctx.fillText(Number.isInteger(lv) ? String(lv) : lv.toFixed(1), pad.left - 8, y);
+
+    const rv = (rightMax * i) / steps;
+    ctx.textAlign = 'left';
+    ctx.fillText('R$ ' + rv.toFixed(rv >= 100 ? 0 : 2).replace('.', ','), w - pad.right + 8, y);
+  }
+
+  // Helper x, y
+  const xAt = i => n === 1 ? pad.left + pw / 2 : pad.left + (i / (n - 1)) * pw;
+  const yLeft = v => pad.top + ph - (v / leftMax) * ph;
+  const yRight = v => pad.top + ph - (v / rightMax) * ph;
+
+  // X axis labels
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  d.labels.forEach((lbl, i) => ctx.fillText(lbl, xAt(i), pad.top + ph + 9));
+
+  function drawSmoothLine(vals, yFn, color, fillAlpha) {
+    const pts = vals.map((v, i) => ({ x: xAt(i), y: yFn(v) }));
+    if (pts.length === 0) return;
+
+    // Area fill
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
+    grad.addColorStop(0, fillAlpha);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const cx = (pts[i - 1].x + pts[i].x) / 2;
+      ctx.bezierCurveTo(cx, pts[i - 1].y, cx, pts[i].y, pts[i].x, pts[i].y);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pad.top + ph);
+    ctx.lineTo(pts[0].x, pad.top + ph);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Stroke
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const cx = (pts[i - 1].x + pts[i].x) / 2;
+      ctx.bezierCurveTo(cx, pts[i - 1].y, cx, pts[i].y, pts[i].x, pts[i].y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Nodes
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = '#151e2d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  }
+
+  if (seriesVisible.revenue) drawSmoothLine(d.revenue, yRight, '#8b5cf6', 'rgba(139,92,246,0.16)');
+  if (seriesVisible.conversions) drawSmoothLine(d.conversions, yLeft, '#3b82f6', 'rgba(59,130,246,0.16)');
+  if (seriesVisible.visitors) drawSmoothLine(d.visitors, yLeft, '#22c55e', 'rgba(34,197,94,0.18)');
+
+  // Store hover targets
+  const hoverPoints = d.labels.map((lbl, i) => ({
+    x: xAt(i),
+    lbl,
+    vis: d.visitors[i],
+    conv: d.conversions[i],
+    rev: d.revenue[i]
+  }));
+  if (canvasId === 'overviewCanvas') activeChartPoints = hoverPoints;
+
+  // Bind hover once
+  if (!canvas.dataset.hoverBound) {
+    canvas.dataset.hoverBound = '1';
+    canvas.addEventListener('mousemove', (ev) => {
+      const pts = canvasId === 'overviewCanvas' ? activeChartPoints : hoverPoints;
+      if (!pts.length) return;
+      const r = canvas.getBoundingClientRect();
+      const mx = ev.clientX - r.left;
+      let best = pts[0], bestDist = Infinity;
+      pts.forEach(p => {
+        const dist = Math.abs(p.x - mx);
+        if (dist < bestDist) { bestDist = dist; best = p; }
+      });
+      const tt = document.getElementById(tooltipId);
+      tt.style.display = 'block';
+      tt.innerHTML = `<div class="tt-date">${escHtml(best.lbl)}</div>
+        <div class="tt-row"><span style="color:#4ade80;">● Visitantes</span><strong>${best.vis}</strong></div>
+        <div class="tt-row"><span style="color:#60a5fa;">● Conversões</span><strong>${best.conv}</strong></div>
+        <div class="tt-row"><span style="color:#a78bfa;">● Faturamento</span><strong class="money">${fmtBRL(best.rev)}</strong></div>`;
+      let leftPos = best.x + 12;
+      if (leftPos + 165 > r.width) leftPos = best.x - 165;
+      tt.style.left = Math.max(8, leftPos) + 'px';
+      tt.style.top = '28px';
+    });
+    canvas.addEventListener('mouseleave', () => {
+      document.getElementById(tooltipId).style.display = 'none';
+    });
+  }
+}
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('view-dashboard').classList.contains('active')) drawAllCharts();
+});
+
+/* ==========================================================
+   VIEW 2: CALENDÁRIO (Dezembro 2026 — dia 1 = Terça)
+   ========================================================== */
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  let html = '';
+  const startDow = 2; // 01/12/2026 é terça-feira
+  for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= 31; d++) {
+    const key = `2026-12-${String(d).padStart(2, '0')}`;
+    const rec = state.calendar[key];
+    const sel = key === currentCalDay ? 'selected' : '';
+    const tod = key === '2026-12-26' ? 'today' : '';
+    let badges = '';
+    if (rec) {
+      if (rec.clicks > 0) badges += `<span class="cal-dot" style="background:rgba(34,197,94,0.18);color:#4ade80;">${rec.clicks} cl</span>`;
+      if (rec.sales > 0) badges += `<span class="cal-dot" style="background:rgba(59,130,246,0.2);color:#60a5fa;">${rec.sales} v</span>`;
+      if (rec.spend > 0) badges += `<span class="cal-dot" style="background:rgba(245,158,11,0.16);color:#fbbf24;">R$${Math.round(rec.spend)}</span>`;
+    }
+    html += `<div class="cal-day ${sel} ${tod}" data-day="${key}">
+      <span class="cal-num">${d}</span>
+      <div class="cal-dots">${badges}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.cal-day[data-day]').forEach(el => {
+    el.addEventListener('click', () => {
+      currentCalDay = el.dataset.day;
+      renderCalendar();
+      loadCalDayForm();
+    });
+  });
+  loadCalDayForm();
+}
+
+function loadCalDayForm() {
+  const [y, m, d] = currentCalDay.split('-');
+  document.getElementById('calSelectedTitle').textContent = `Dia ${d}/${m}/${y}`;
+  const rec = state.calendar[currentCalDay] || { clicks: 0, sales: 0, revenue: 0, spend: 0, note: '' };
+  document.getElementById('calClicks').value = rec.clicks || 0;
+  document.getElementById('calSales').value = rec.sales || 0;
+  document.getElementById('calRevenue').value = rec.revenue || 0;
+  document.getElementById('calSpend').value = rec.spend || 0;
+  document.getElementById('calNote').value = rec.note || '';
+}
+
+document.getElementById('btnSaveCalDay').addEventListener('click', () => {
+  state.calendar[currentCalDay] = {
+    clicks: Number(document.getElementById('calClicks').value) || 0,
+    sales: Number(document.getElementById('calSales').value) || 0,
+    revenue: Number(document.getElementById('calRevenue').value) || 0,
+    spend: Number(document.getElementById('calSpend').value) || 0,
+    note: document.getElementById('calNote').value.trim()
+  };
+  saveState();
+  renderCalendar();
+  toast('Registro do dia salvo!');
+});
+
+/* ==========================================================
+   VIEW 3: GERENCIADOR DE PRODUTOS
+   ========================================================== */
+function renderProducts() {
+  const q = (document.getElementById('prodSearch').value || '').toLowerCase();
+  const rows = state.products.filter(p =>
+    p.name.toLowerCase().includes(q) || (p.network || '').toLowerCase().includes(q)
+  );
+  document.getElementById('prodCountPill').textContent = `${state.products.length} produto(s)`;
+  const tbody = document.getElementById('prodTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Nenhum produto encontrado.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(p => {
+    const stClass = p.status === 'Ativo' ? 'pill-green' : p.status === 'Teste' ? 'pill-amber' : 'pill-slate';
+    return `<tr>
+      <td><strong style="color:#fff;">${escHtml(p.name)}</strong><div style="font-size:11px;color:#64748b;">${escHtml(p.url || 'Sem link')}</div></td>
+      <td><span class="pill pill-blue">${escHtml(p.network)}</span></td>
+      <td>${escHtml(p.currency)} ${Number(p.commission).toFixed(2)}</td>
+      <td class="money" style="color:#4ade80;font-weight:600;">${fmtBRL(p.revenueMonth)}</td>
+      <td><span class="pill ${stClass}">${escHtml(p.status)}</span></td>
+      <td style="text-align:right;white-space:nowrap;">
+        <button class="btn btn-sm btn-success" onclick="launchPresellFromProduct('${escHtml(p.id)}')">Gerar Presell</button>
+        <button class="btn btn-sm" onclick="editProduct('${escHtml(p.id)}')">Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProduct('${escHtml(p.id)}')">Excluir</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('prodSearch').addEventListener('input', renderProducts);
+document.getElementById('btnAddProduct').addEventListener('click', () => {
+  document.getElementById('modalProductTitle').textContent = 'Novo Produto';
+  document.getElementById('editProdId').value = '';
+  document.getElementById('mProdName').value = '';
+  document.getElementById('mProdNet').value = 'ClickBank';
+  document.getElementById('mProdStatus').value = 'Ativo';
+  document.getElementById('mProdCurr').value = 'USD';
+  document.getElementById('mProdComm').value = '120';
+  document.getElementById('mProdRev').value = '0';
+  document.getElementById('mProdUrl').value = '';
+  openModal('modalProduct');
+});
+
+window.editProduct = function(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modalProductTitle').textContent = 'Editar Produto';
+  document.getElementById('editProdId').value = p.id;
+  document.getElementById('mProdName').value = p.name;
+  document.getElementById('mProdNet').value = p.network;
+  document.getElementById('mProdStatus').value = p.status;
+  document.getElementById('mProdCurr').value = p.currency;
+  document.getElementById('mProdComm').value = p.commission;
+  document.getElementById('mProdRev').value = p.revenueMonth || 0;
+  document.getElementById('mProdUrl').value = p.url || '';
+  openModal('modalProduct');
+};
+
+window.deleteProduct = function(id) {
+  state.products = state.products.filter(x => x.id !== id);
+  saveState();
+  renderProducts();
+  toast('Produto removido.');
+};
+
+document.getElementById('btnSaveProduct').addEventListener('click', () => {
+  const name = document.getElementById('mProdName').value.trim();
+  if (!name) return toast('Informe o nome do produto.', 'error');
+  const id = document.getElementById('editProdId').value || uid('p');
+  const item = {
+    id,
+    name,
+    network: document.getElementById('mProdNet').value,
+    status: document.getElementById('mProdStatus').value,
+    currency: document.getElementById('mProdCurr').value,
+    commission: Number(document.getElementById('mProdComm').value) || 0,
+    revenueMonth: Number(document.getElementById('mProdRev').value) || 0,
+    url: document.getElementById('mProdUrl').value.trim()
+  };
+  const idx = state.products.findIndex(x => x.id === id);
+  if (idx >= 0) state.products[idx] = item; else state.products.push(item);
+  saveState();
+  closeModal('modalProduct');
+  renderProducts();
+  toast('Produto salvo com sucesso!');
+});
+
+window.launchPresellFromProduct = function(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  switchView('presell');
+  switchPresellTab('editor');
+  document.getElementById('psLinkProduct').value = p.id;
+  applyProductToPresell(p);
+  toast(`Produto "${p.name}" carregado no Gerador!`);
+};
+
+/* ==========================================================
+   VIEW 4: GERENCIADOR DE CUSTOS
+   ========================================================== */
+function renderCosts() {
+  const totAll = state.costs.reduce((a, c) => a + (Number(c.value) || 0), 0);
+  const totAds = state.costs.filter(c => c.category === 'Anúncios').reduce((a, c) => a + (Number(c.value) || 0), 0);
+  const totInfra = state.costs.filter(c => c.category === 'Infraestrutura').reduce((a, c) => a + (Number(c.value) || 0), 0);
+  document.getElementById('costTotalAll').textContent = fmtBRL(totAll);
+  document.getElementById('costTotalAds').textContent = fmtBRL(totAds);
+  document.getElementById('costTotalInfra').textContent = fmtBRL(totInfra);
+
+  document.querySelectorAll('#costFilters button').forEach(b => {
+    b.classList.toggle('btn-primary', b.dataset.filter === currentCostFilter);
+  });
+  const rows = state.costs.filter(c => currentCostFilter === 'Todos' || c.category === currentCostFilter);
+  const tbody = document.getElementById('costTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Sem custos nesta categoria.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(c => `<tr>
+    <td style="color:#f1f5f9;font-weight:500;">${escHtml(c.desc)}</td>
+    <td><span class="pill pill-slate">${escHtml(c.category)}</span></td>
+    <td>${escHtml(c.date)}</td>
+    <td class="money" style="color:#fbbf24;font-weight:600;">${fmtBRL(c.value)}</td>
+    <td style="text-align:right;"><button class="btn btn-sm btn-danger" onclick="deleteCost('${escHtml(c.id)}')">Excluir</button></td>
+  </tr>`).join('');
+}
+
+document.getElementById('costFilters').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  currentCostFilter = b.dataset.filter;
+  renderCosts();
+});
+document.getElementById('btnAddCost').addEventListener('click', () => openModal('modalCost'));
+document.getElementById('btnSaveCost').addEventListener('click', () => {
+  const desc = document.getElementById('mCostDesc').value.trim();
+  const val = Number(document.getElementById('mCostVal').value) || 0;
+  if (!desc || val <= 0) return toast('Preencha descrição e valor maior que zero.', 'error');
+  state.costs.unshift({
+    id: uid('c'), desc,
+    category: document.getElementById('mCostCat').value,
+    date: document.getElementById('mCostDate').value || '2026-12-26',
+    value: val
+  });
+  saveState();
+  closeModal('modalCost');
+  document.getElementById('mCostDesc').value = '';
+  document.getElementById('mCostVal').value = '0';
+  renderCosts();
+  toast('Custo registrado!');
+});
+window.deleteCost = function(id) {
+  state.costs = state.costs.filter(c => c.id !== id);
+  saveState();
+  renderCosts();
+  toast('Custo removido.');
+};
+
+/* ==========================================================
+   VIEW 5: CALCULADORA DE VIABILIDADE
+   ========================================================== */
+function updateCalc() {
+  const cur = document.getElementById('calcCurrency').value;
+  let fx = Number(document.getElementById('calcFx').value) || 1;
+  if (cur === 'BRL') fx = 1;
+  const comm = Number(document.getElementById('calcComm').value) || 0;
+  const refund = (Number(document.getElementById('calcRefund').value) || 0) / 100;
+  const cpc = Number(document.getElementById('calcCpc').value) || 0;
+  const pCtr = (Number(document.getElementById('calcPresellCtr').value) || 0) / 100;
+  const conv = (Number(document.getElementById('calcConvRate').value) || 0) / 100;
+  const margin = (Number(document.getElementById('calcMargin').value) || 0) / 100;
+
+  const netComm = comm * fx * (1 - refund);
+  const effectiveConv = Math.max(0.0001, pCtr * conv);
+  const clicksNeeded = Math.round(1 / effectiveConv);
+  const projCpa = clicksNeeded * cpc;
+  const profit = netComm - projCpa;
+  const roas = projCpa > 0 ? netComm / projCpa : 0;
+  const idealCpa = netComm * (1 - margin);
+
+  document.getElementById('resNetComm').textContent = fmtBRL(netComm);
+  document.getElementById('resMaxCpa').textContent = fmtBRL(netComm);
+  document.getElementById('resClicksNeeded').textContent = clicksNeeded.toLocaleString('pt-BR');
+  document.getElementById('resProjCpa').textContent = fmtBRL(projCpa);
+  document.getElementById('resProfit').textContent = fmtBRL(profit);
+  document.getElementById('resProfit').style.color = profit >= 0 ? '#4ade80' : '#f87171';
+  document.getElementById('resRoas').textContent = roas.toFixed(2) + 'x';
+  document.getElementById('resBudget').textContent = fmtBRL(cpc * 300);
+  document.getElementById('resIdealCpa').textContent = fmtBRL(Math.max(0, idealCpa));
+
+  const v = document.getElementById('calcVerdict');
+  if (roas >= 1.4) { v.className = 'pill pill-green'; v.textContent = 'Viável'; }
+  else if (roas >= 1.0) { v.className = 'pill pill-amber'; v.textContent = 'Margem Apertada'; }
+  else { v.className = 'pill pill-red'; v.textContent = 'Inviável'; }
+}
+['calcCurrency', 'calcFx', 'calcComm', 'calcRefund', 'calcCpc', 'calcPresellCtr', 'calcConvRate', 'calcMargin'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateCalc);
+});
+document.getElementById('calcCurrency').addEventListener('change', (e) => {
+  if (e.target.value === 'USD') document.getElementById('calcFx').value = state.integrations.usdBrl || 5.80;
+  if (e.target.value === 'EUR') document.getElementById('calcFx').value = state.integrations.eurBrl || 6.15;
+  if (e.target.value === 'BRL') document.getElementById('calcFx').value = 1;
+  updateCalc();
+});
+
+/* ==========================================================
+   VIEW 6: GERADOR DE PRESELL (STANDALONE HTML ENGINE)
+   ========================================================== */
+function switchPresellTab(tab) {
+  document.querySelectorAll('#presellTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ptab === tab));
+  ['editor', 'saved', 'code'].forEach(t => {
+    document.getElementById('ptab-' + t).style.display = (t === tab) ? (t === 'editor' ? 'grid' : 'block') : 'none';
+  });
+  if (tab === 'saved') renderSavedPresells();
+  if (tab === 'code') renderHtmlCodeTab();
+}
+document.getElementById('presellTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab-btn');
+  if (b) switchPresellTab(b.dataset.ptab);
+});
+
+let currentTpl = 'cookies';
+let embeddedImgDataUrl = '';
+
+function populateProductDropdown() {
+  const sel = document.getElementById('psLinkProduct');
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">— Nenhum (preencher manual) —</option>` +
+    state.products.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} (${escHtml(p.network)})</option>`).join('');
+  sel.value = prev;
+}
+
+function applyProductToPresell(p) {
+  document.getElementById('psProdName').value = p.name;
+  document.getElementById('psAffiliateUrl').value = p.url || '';
+  document.getElementById('psName').value = `${currentTpl.toUpperCase()} — ${p.name} (${document.getElementById('psVariant').value || 'vA'})`;
+  const map = { ClickBank: 'tid', Hotmart: 'sck', Kiwify: 'sck', BuyGoods: 'subid', Digistore24: 'cid' };
+  document.getElementById('psNetwork').value = map[p.network] || 'custom';
+  toggleDynamicSections();
+  updatePresellPreview();
+}
+
+document.getElementById('psLinkProduct').addEventListener('change', (e) => {
+  const p = state.products.find(x => x.id === e.target.value);
+  if (p) applyProductToPresell(p);
+});
+
+function applyI18nDefaults(force = true) {
+  const lang = document.getElementById('psLang').value;
+  const t = I18N_PRESELL[lang] || I18N_PRESELL['pt-BR'];
+  const s = t[currentTpl] || t.cookies;
+  if (force) {
+    document.getElementById('psBadge').value = t.badge;
+    document.getElementById('psHeadline').value = s.h;
+    document.getElementById('psSubheadline').value = s.s;
+    document.getElementById('psCta').value = s.cta;
+    document.getElementById('psCtaAlt').value = s.alt;
+  }
+}
+
+function toggleDynamicSections() {
+  document.getElementById('secCoupon').style.display = currentTpl === 'coupon' ? 'block' : 'none';
+  document.getElementById('secReview').style.display = currentTpl === 'review' ? 'block' : 'none';
+  const net = document.getElementById('psNetwork').value;
+  document.getElementById('customParamWrap').style.display = net === 'custom' ? 'block' : 'none';
+  document.getElementById('variantWrap').style.display = net === 'custom' ? 'none' : 'block';
+}
+
+document.getElementById('tplGrid').addEventListener('click', (e) => {
+  const card = e.target.closest('.tpl-card');
+  if (!card) return;
+  document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  currentTpl = card.dataset.tpl;
+  applyI18nDefaults(true);
+  toggleDynamicSections();
+  updatePresellPreview();
+});
+
+document.getElementById('psLang').addEventListener('change', () => {
+  applyI18nDefaults(true);
+  updatePresellPreview();
+});
+
+document.querySelectorAll('.swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+    sw.classList.add('active');
+    document.getElementById('psColor').value = sw.dataset.c;
+    updatePresellPreview();
+  });
+});
+
+document.getElementById('psImgFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const kb = Math.round(f.size / 1024);
+  document.getElementById('imgSizeHint').textContent = `Arquivo: ${kb} KB ${kb > 250 ? '— recomenda-se comprimir (< 150 KB) para carregamento rápido.' : '— ótimo tamanho!'}`;
+  const reader = new FileReader();
+  reader.onload = () => { embeddedImgDataUrl = reader.result; updatePresellPreview(); };
+  reader.readAsDataURL(f);
+});
+
+document.getElementById('deviceSwitcher').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.querySelectorAll('#deviceSwitcher button').forEach(x => x.classList.toggle('btn-primary', x === b));
+  const wrap = document.getElementById('previewFrameWrap');
+  wrap.className = 'preview-frame-wrap ' + (b.dataset.dev === 'desktop' ? '' : b.dataset.dev);
+});
+
+function readPresellForm() {
+  const net = document.getElementById('psNetwork').value;
+  return {
+    id: activePresellId || uid('ps'),
+    name: document.getElementById('psName').value.trim() || `${currentTpl} - ${document.getElementById('psProdName').value || 'Oferta'}`,
+    tpl: currentTpl,
+    lang: document.getElementById('psLang').value,
+    network: net,
+    customParam: document.getElementById('psCustomParam').value.trim() || 'extclid',
+    variant: document.getElementById('psVariant').value.trim() || 'vA',
+    productId: document.getElementById('psLinkProduct').value,
+    prodName: document.getElementById('psProdName').value.trim() || 'Official Product',
+    badge: document.getElementById('psBadge').value.trim(),
+    headline: document.getElementById('psHeadline').value.trim(),
+    subheadline: document.getElementById('psSubheadline').value.trim(),
+    cta: document.getElementById('psCta').value.trim() || 'Continue',
+    ctaAlt: document.getElementById('psCtaAlt').value.trim(),
+    theme: document.getElementById('psTheme').value,
+    color: document.getElementById('psColor').value || '#16a34a',
+    imgUrl: embeddedImgDataUrl || document.getElementById('psImgUrl').value.trim(),
+    affiliateUrl: document.getElementById('psAffiliateUrl').value.trim() || 'https://exemplo.com/oferta',
+    altUrl: document.getElementById('psAltUrl').value.trim(),
+    couponCode: document.getElementById('psCouponCode').value.trim() || 'OFERTA20',
+    timerMins: Number(document.getElementById('psTimerMins').value) || 0,
+    rating: Number(document.getElementById('psRating').value) || 4.8,
+    guarantee: document.getElementById('psGuarantee').value.trim() || '60 Days',
+    pros: document.getElementById('psPros').value,
+    cons: document.getElementById('psContras').value,
+    benefits: document.getElementById('psBenefits').value,
+    testimonials: document.getElementById('psTestimonials').value,
+    faq: document.getElementById('psFaq').value,
+    keepParams: document.getElementById('psKeepParams').checked,
+    genClickId: document.getElementById('psGenClickId').checked,
+    useBeacon: document.getElementById('psUseBeacon').checked,
+    botGuard: document.getElementById('psBotGuard').checked,
+    noIndex: document.getElementById('psNoIndex').checked,
+    compliance: document.getElementById('psCompliance').checked,
+    siteName: document.getElementById('psSiteName').value.trim() || 'portal-info.example',
+    contactEmail: document.getElementById('psContactEmail').value.trim() || 'contato@portal-info.example',
+    gtagId: document.getElementById('psGtagId').value.trim() || state.integrations.gtagId || '',
+    gtagLabel: document.getElementById('psGtagLabel').value.trim() || state.integrations.gtagLabel || '',
+    beaconUrl: state.integrations.backendUrl ? (`https://${state.integrations.backendUrl.replace(/^https?:\/\//,'').replace(/\/$/,'')}/click`) : '',
+    updatedAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  };
+}
+
+function loadPresellToForm(ps) {
+  activePresellId = ps.id;
+  currentTpl = ps.tpl || 'cookies';
+  embeddedImgDataUrl = (ps.imgUrl && ps.imgUrl.startsWith('data:')) ? ps.imgUrl : '';
+  document.querySelectorAll('.tpl-card').forEach(c => c.classList.toggle('active', c.dataset.tpl === currentTpl));
+  document.getElementById('psLang').value = ps.lang || 'pt-BR';
+  document.getElementById('psNetwork').value = ps.network || 'tid';
+  document.getElementById('psCustomParam').value = ps.customParam || 'extclid';
+  document.getElementById('psVariant').value = ps.variant || 'vA';
+  document.getElementById('psLinkProduct').value = ps.productId || '';
+  document.getElementById('psName').value = ps.name || '';
+  document.getElementById('psProdName').value = ps.prodName || '';
+  document.getElementById('psBadge').value = ps.badge || '';
+  document.getElementById('psHeadline').value = ps.headline || '';
+  document.getElementById('psSubheadline').value = ps.subheadline || '';
+  document.getElementById('psCta').value = ps.cta || '';
+  document.getElementById('psCtaAlt').value = ps.ctaAlt || '';
+  document.getElementById('psTheme').value = ps.theme || 'light';
+  document.getElementById('psColor').value = ps.color || '#16a34a';
+  document.getElementById('psImgUrl').value = embeddedImgDataUrl ? '' : (ps.imgUrl || '');
+  document.getElementById('psAffiliateUrl').value = ps.affiliateUrl || '';
+  document.getElementById('psAltUrl').value = ps.altUrl || '';
+  document.getElementById('psCouponCode').value = ps.couponCode || 'OFERTA20';
+  document.getElementById('psTimerMins').value = ps.timerMins ?? 15;
+  document.getElementById('psRating').value = ps.rating ?? 4.8;
+  document.getElementById('psGuarantee').value = ps.guarantee || '60 Dias';
+  document.getElementById('psPros').value = ps.pros || '';
+  document.getElementById('psContras').value = ps.cons || '';
+  document.getElementById('psBenefits').value = ps.benefits || '';
+  document.getElementById('psTestimonials').value = ps.testimonials || '';
+  document.getElementById('psFaq').value = ps.faq || '';
+  document.getElementById('psKeepParams').checked = ps.keepParams !== false;
+  document.getElementById('psGenClickId').checked = ps.genClickId !== false;
+  document.getElementById('psUseBeacon').checked = !!ps.useBeacon;
+  document.getElementById('psBotGuard').checked = ps.botGuard !== false;
+  document.getElementById('psNoIndex').checked = ps.noIndex !== false;
+  document.getElementById('psCompliance').checked = ps.compliance !== false;
+  document.getElementById('psSiteName').value = ps.siteName || '';
+  document.getElementById('psContactEmail').value = ps.contactEmail || '';
+  document.getElementById('psGtagId').value = ps.gtagId || '';
+  document.getElementById('psGtagLabel').value = ps.gtagLabel || '';
+  toggleDynamicSections();
+  updatePresellPreview();
+}
+
+function buildStandalonePresellHTML(c) {
+  const t = I18N_PRESELL[c.lang] || I18N_PRESELL['pt-BR'];
+  const subParam = c.network === 'custom' ? c.customParam : c.network;
+  const isDark = c.theme === 'dark';
+  const bg = isDark ? '#0b1120' : c.theme === 'soft' ? '#f1f5f9' : '#f8fafc';
+  const cardBg = isDark ? '#141e33' : '#ffffff';
+  const textCol = isDark ? '#f1f5f9' : '#0f172a';
+  const mutedCol = isDark ? '#94a3b8' : '#475569';
+  const borderCol = isDark ? '#253352' : '#e2e8f0';
+  const accent = /^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#16a34a';
+  const heroBg = c.imgUrl
+    ? `linear-gradient(180deg,rgba(15,23,42,.58),rgba(15,23,42,.72)),url('${escHtml(c.imgUrl)}') center/cover no-repeat`
+    : `radial-gradient(circle at 20% 20%, ${accent}33, transparent 48%), radial-gradient(circle at 80% 80%, #1e3a8a44, transparent 50%), linear-gradient(135deg,#0f172a,#1e293b)`;
+
+  let bodyHtml = '';
+
+  if (c.tpl === 'cookies' || c.tpl === 'age' || c.tpl === 'gender') {
+    const icon = c.tpl === 'cookies' ? '🍪' : c.tpl === 'age' ? '18+' : '✓';
+    const altBtn = c.ctaAlt
+      ? (c.tpl === 'gender'
+        ? `<a href="${escHtml(c.affiliateUrl)}" class="btn-cta btn-alt js-cta" data-choice="alt">${escHtml(c.ctaAlt)}</a>`
+        : `<button type="button" class="btn-sec js-decline">${escHtml(c.ctaAlt)}</button>`)
+      : '';
+    bodyHtml = `
+      <div class="overlay-stage" style="background:${heroBg}">
+        <div class="modal-card">
+          <div class="pill-badge">${escHtml(c.badge || t.badge)}</div>
+          <div class="emblem">${icon}</div>
+          <h1>${escHtml(c.headline)}</h1>
+          <p class="sub">${escHtml(c.subheadline)}</p>
+          <div class="btn-stack">
+            <a href="${escHtml(c.affiliateUrl)}" class="btn-cta js-cta" data-choice="primary">${escHtml(c.cta)}</a>
+            ${altBtn}
+          </div>
+          <div id="declineMsg" class="decline-msg" hidden>Acesso interrompido conforme sua preferência.</div>
+        </div>
+      </div>`;
+  } else if (c.tpl === 'country') {
+    const countries = [
+      ['🇺🇸', 'United States'], ['🇨🇦', 'Canada'], ['🇬🇧', 'United Kingdom'],
+      ['🇦🇺', 'Australia'], ['🇧🇷', 'Brasil'], ['🇵🇹', 'Portugal'],
+      ['🇩🇪', 'Deutschland'], ['🇪🇸', 'España']
+    ];
+    bodyHtml = `
+      <div class="overlay-stage" style="background:${heroBg}">
+        <div class="modal-card wide-card">
+          <div class="pill-badge">${escHtml(c.badge || t.badge)}</div>
+          <h1>${escHtml(c.headline)}</h1>
+          <p class="sub">${escHtml(c.subheadline)}</p>
+          <div class="country-grid">
+            ${countries.map(([fl, nm]) => `<a href="${escHtml(c.affiliateUrl)}" class="c-btn js-cta" data-choice="${escHtml(nm)}"><span>${fl}</span><strong>${escHtml(nm)}</strong></a>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  } else if (c.tpl === 'coupon') {
+    bodyHtml = `
+      <div class="overlay-stage" style="background:${heroBg}">
+        <div class="modal-card">
+          <div class="pill-badge">${escHtml(c.badge || t.badge)}</div>
+          ${c.timerMins > 0 ? `<div class="timer">${escHtml(t.timerLabel)} <strong id="cdTimer">${String(c.timerMins).padStart(2,'0')}:00</strong></div>` : ''}
+          <h1>${escHtml(c.headline)}</h1>
+          <p class="sub">${escHtml(c.subheadline)}</p>
+          <div class="coupon-box">
+            <span>${escHtml(t.couponLabel)}</span>
+            <strong id="couponVal">${escHtml(c.couponCode)}</strong>
+            <button type="button" id="copyCouponBtn">${escHtml(t.copyBtn)}</button>
+          </div>
+          <a href="${escHtml(c.affiliateUrl)}" class="btn-cta js-cta" data-choice="coupon">${escHtml(c.cta)} →</a>
+        </div>
+      </div>`;
+  } else {
+    // REVIEW COMPLETA
+    const pros = (c.pros || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const cons = (c.cons || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const bens = (c.benefits || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split('|'));
+    const tests = (c.testimonials || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split('|'));
+    const faqs = (c.faq || '').split('\n').map(x => x.trim()).filter(Boolean).map(l => l.split('|'));
+
+    bodyHtml = `
+      <main class="review-wrap">
+        <div class="rev-hero">
+          <div class="pill-badge">${escHtml(c.badge || t.badge)}</div>
+          <h1>${escHtml(c.headline)}</h1>
+          <div class="rating-row"><span class="stars">★★★★★</span> <strong>${c.rating.toFixed(1)}/5.0</strong> • ${escHtml(c.guarantee)}</div>
+          <p class="sub">${escHtml(c.subheadline)}</p>
+          ${c.imgUrl ? `<img src="${escHtml(c.imgUrl)}" alt="${escHtml(c.prodName)}" class="rev-img"/>` : ''}
+          <a href="${escHtml(c.affiliateUrl)}" class="btn-cta js-cta" data-choice="hero">${escHtml(c.cta)} →</a>
+        </div>
+
+        <div class="pc-grid">
+          <div class="pc-card pro"><h3>✓ ${escHtml(t.prosTitle)}</h3><ul>${pros.map(p => `<li>${escHtml(p)}</li>`).join('')}</ul></div>
+          <div class="pc-card con"><h3>! ${escHtml(t.consTitle)}</h3><ul>${cons.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>
+        </div>
+
+        ${bens.length ? `<section class="rev-sec"><h2>${escHtml(t.benTitle)}</h2><div class="ben-grid">${bens.map(([ti, de]) => `<div class="ben-item"><strong>${escHtml((ti||'').trim())}</strong><p>${escHtml((de||'').trim())}</p></div>`).join('')}</div></section>` : ''}
+
+        ${tests.length ? `<section class="rev-sec"><h2>${escHtml(t.testTitle)}</h2><div class="ben-grid">${tests.map(([nm, tx]) => `<div class="ben-item"><em>"${escHtml((tx||'').trim())}"</em><div class="t-author">— ${escHtml((nm||'').trim())}</div></div>`).join('')}</div></section>` : ''}
+
+        ${faqs.length ? `<section class="rev-sec"><h2>${escHtml(t.faqTitle)}</h2>${faqs.map(([q, a]) => `<details class="faq-item"><summary>${escHtml((q||'').trim())}</summary><p>${escHtml((a||'').trim())}</p></details>`).join('')}</section>` : ''}
+
+        <div class="rev-final">
+          <h2>${escHtml(c.prodName)}</h2>
+          <p class="sub">${escHtml(c.guarantee)}</p>
+          <a href="${escHtml(c.affiliateUrl)}" class="btn-cta js-cta" data-choice="footer">${escHtml(c.cta)} →</a>
+        </div>
+      </main>`;
+  }
+
+  const footerHtml = c.compliance ? `
+    <footer class="ph-footer">
+      <p>${escHtml(t.affiliateNote)}</p>
+      <div class="f-links">
+        <button type="button" data-modal="privacy">${escHtml(t.privacy)}</button> ·
+        <button type="button" data-modal="terms">${escHtml(t.terms)}</button> ·
+        <button type="button" data-modal="contact">${escHtml(t.contact)}</button>
+      </div>
+      <small>© ${new Date().getFullYear()} ${escHtml(c.siteName)}</small>
+    </footer>
+    <div id="infoModal" class="info-modal" hidden>
+      <div class="info-box">
+        <button type="button" id="closeInfo" aria-label="Fechar">✕</button>
+        <h3 id="infoTitle"></h3>
+        <div id="infoBody"></div>
+      </div>
+    </div>` : '';
+
+  const gtagSnippet = c.gtagId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(c.gtagId)}"><\/script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(c.gtagId)});<\/script>` : '';
+
+  const cfgJson = JSON.stringify({
+    affUrl: c.affiliateUrl,
+    altUrl: c.altUrl,
+    subParam: subParam,
+    variant: c.variant,
+    keepParams: c.keepParams,
+    genClickId: c.genClickId,
+    useBeacon: c.useBeacon,
+    beaconUrl: c.beaconUrl,
+    botGuard: c.botGuard,
+    gtagSendTo: (c.gtagId && c.gtagLabel) ? `${c.gtagId}/${c.gtagLabel}` : '',
+    timerMins: c.timerMins,
+    copiedText: t.copied,
+    siteName: c.siteName,
+    contactEmail: c.contactEmail,
+    privacyTitle: t.privacy,
+    termsTitle: t.terms,
+    contactTitle: t.contact
+  }).replace(/</g, '\\u003c');
+
+  return `<!DOCTYPE html>
+<html lang="${escHtml(c.lang)}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+${c.noIndex ? '<meta name="robots" content="noindex,nofollow" />' : ''}
+<title>${escHtml(c.prodName)} — ${escHtml(c.headline)}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:${bg};color:${textCol};line-height:1.55;min-height:100vh;display:flex;flex-direction:column}
+.overlay-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px;min-height:calc(100vh - 100px)}
+.modal-card{width:100%;max-width:460px;background:${cardBg};border:1px solid ${borderCol};border-radius:16px;padding:32px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.wide-card{max-width:600px}
+.pill-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:${accent}18;color:${accent};border:1px solid ${accent}44;margin-bottom:16px}
+.emblem{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:${accent}1a;color:${accent};border:2px solid ${accent}44}
+h1{font-size:26px;line-height:1.22;letter-spacing:-.02em;margin-bottom:12px}
+.sub{color:${mutedCol};font-size:15px;margin-bottom:22px}
+.btn-stack{display:flex;flex-direction:column;gap:10px}
+.btn-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:15px 22px;border-radius:10px;background:${accent};color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:none;cursor:pointer;box-shadow:0 8px 22px ${accent}44;transition:transform .12s,filter .12s}
+.btn-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-alt{background:#334155;box-shadow:none}
+.btn-sec{background:transparent;border:1px solid ${borderCol};color:${mutedCol};padding:11px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600}
+.decline-msg{margin-top:12px;font-size:13px;color:#ef4444;background:#ef444415;padding:9px;border-radius:8px}
+.country-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.c-btn{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:10px;border:1px solid ${borderCol};background:${bg};color:${textCol};text-decoration:none;font-size:14px;transition:.14s}
+.c-btn:hover{border-color:${accent};background:${accent}12}
+.c-btn span{font-size:22px}
+.timer{font-size:13px;color:${mutedCol};margin-bottom:12px}.timer strong{color:#ef4444;font-variant-numeric:tabular-nums}
+.coupon-box{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;border:2px dashed ${accent}88;border-radius:11px;background:${accent}0d;margin-bottom:18px}
+.coupon-box span{font-size:11px;color:${mutedCol};text-transform:uppercase}
+.coupon-box strong{font-size:22px;letter-spacing:.08em;color:${accent}}
+.coupon-box button{margin-top:2px;background:${accent};color:#fff;border:none;padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer}
+.review-wrap{max-width:780px;margin:0 auto;padding:30px 16px 40px;width:100%}
+.rev-hero{background:${cardBg};border:1px solid ${borderCol};border-radius:16px;padding:30px 26px;text-align:center;margin-bottom:20px}
+.rating-row{font-size:14px;color:${mutedCol};margin-bottom:10px}.stars{color:#f59e0b;letter-spacing:2px}
+.rev-img{max-width:100%;max-height:280px;border-radius:12px;margin:0 auto 20px;display:block;object-fit:cover}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.pc-card{background:${cardBg};border:1px solid ${borderCol};border-radius:12px;padding:18px}
+.pc-card h3{font-size:15px;margin-bottom:10px}
+.pc-card.pro h3{color:#16a34a}.pc-card.con h3{color:#dc2626}
+.pc-card ul{padding-left:18px;font-size:14px;color:${mutedCol}}.pc-card li{margin-bottom:6px}
+.rev-sec{background:${cardBg};border:1px solid ${borderCol};border-radius:14px;padding:22px;margin-bottom:18px}
+.rev-sec h2{font-size:19px;margin-bottom:14px}
+.ben-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ben-item{background:${bg};border:1px solid ${borderCol};border-radius:10px;padding:14px;font-size:13.5px}
+.ben-item p{color:${mutedCol};margin-top:4px}.t-author{margin-top:6px;font-weight:700;font-size:12.5px;color:${accent}}
+.faq-item{border-bottom:1px solid ${borderCol};padding:10px 0}.faq-item:last-child{border-bottom:none}
+.faq-item summary{cursor:pointer;font-weight:600;font-size:14.5px}
+.faq-item p{color:${mutedCol};font-size:14px;margin-top:6px}
+.rev-final{background:${cardBg};border:2px solid ${accent}55;border-radius:14px;padding:26px;text-align:center}
+.ph-footer{text-align:center;padding:18px 16px 26px;font-size:12px;color:${mutedCol};border-top:1px solid ${borderCol};background:${cardBg}}
+.ph-footer p{max-width:680px;margin:0 auto 8px}
+.f-links button{background:none;border:none;color:${mutedCol};text-decoration:underline;cursor:pointer;font-size:12px}
+.info-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:99}
+.info-box{background:${cardBg};color:${textCol};max-width:540px;width:100%;border-radius:12px;padding:22px;position:relative;border:1px solid ${borderCol};font-size:13.5px}
+#closeInfo{position:absolute;top:12px;right:12px;border:none;background:none;color:${mutedCol};font-size:18px;cursor:pointer}
+.info-box h3{margin-bottom:10px}
+@media(max-width:600px){.pc-grid,.country-grid{grid-template-columns:1fr}h1{font-size:22px}.modal-card{padding:24px 18px}}
+</style>
+${gtagSnippet}
+</head>
+<body>
+${bodyHtml}
+${footerHtml}
+<script>
+(function(){
+  var CFG = ${cfgJson};
+  var KEY_ID = 'ph_cid';
+  var startTs = Date.now();
+  var maxScroll = 0;
+
+  if (CFG.botGuard && navigator.webdriver) return;
+
+  function genId(){
+    return 'ph_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+  }
+  function getCookie(n){
+    var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function setCookie(n,v){
+    var exp = new Date(Date.now() + 90*864e5).toUTCString();
+    document.cookie = n + '=' + encodeURIComponent(v) + '; expires=' + exp + '; path=/; SameSite=Lax';
+  }
+
+  var cid = '';
+  try { cid = localStorage.getItem(KEY_ID) || getCookie(KEY_ID); } catch(e){}
+  if (!cid) {
+    cid = genId();
+    try { localStorage.setItem(KEY_ID, cid); } catch(e){}
+    setCookie(KEY_ID, cid);
+  }
+
+  var inParams = new URLSearchParams(window.location.search);
+  var saveKeys = ['gclid','wbraid','gbraid','utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+  saveKeys.forEach(function(k){
+    var v = inParams.get(k);
+    if (v) { try { localStorage.setItem('ph_'+k, v); } catch(e){} }
+  });
+
+  function readParam(k){
+    return inParams.get(k) || (function(){ try { return localStorage.getItem('ph_'+k)||''; } catch(e){ return ''; } })();
+  }
+
+  function buildTarget(base){
+    try {
+      var u = new URL(base);
+      if (CFG.genClickId && CFG.subParam) u.searchParams.set(CFG.subParam, cid);
+      if (CFG.variant) u.searchParams.set('variant_id', CFG.variant);
+      if (CFG.keepParams) {
+        saveKeys.forEach(function(k){
+          var val = readParam(k);
+          if (val && !u.searchParams.has(k)) u.searchParams.set(k, val);
+        });
+      }
+      return u.toString();
+    } catch(e){ return base; }
+  }
+
+  function sendEvt(type, extra){
+    if (!CFG.useBeacon || !CFG.beaconUrl) return;
+    var payload = JSON.stringify({
+      event: type,
+      click_id: cid,
+      variant: CFG.variant,
+      gclid: readParam('gclid'),
+      utm_campaign: readParam('utm_campaign'),
+      time_sec: Math.round((Date.now() - startTs)/1000),
+      scroll_pct: maxScroll,
+      extra: extra || ''
+    });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon(CFG.beaconUrl, payload);
+      else fetch(CFG.beaconUrl, {method:'POST', body:payload, keepalive:true, headers:{'Content-Type':'application/json'}});
+    } catch(e){}
+  }
+
+  window.addEventListener('scroll', function(){
+    var sh = document.documentElement.scrollHeight - window.innerHeight;
+    if (sh > 0) maxScroll = Math.max(maxScroll, Math.round((window.scrollY/sh)*100));
+  }, {passive:true});
+
+  sendEvt('page_view');
+
+  document.querySelectorAll('.js-cta').forEach(function(el){
+    el.addEventListener('click', function(ev){
+      ev.preventDefault();
+      var dest = buildTarget(el.getAttribute('href') || CFG.affUrl);
+      sendEvt('cta_click', el.getAttribute('data-choice') || 'cta');
+      var go = function(){ window.location.href = dest; };
+      if (CFG.gtagSendTo && typeof gtag === 'function') {
+        gtag('event','conversion',{send_to:CFG.gtagSendTo, event_callback: go});
+        setTimeout(go, 180);
+      } else {
+        setTimeout(go, 90);
+      }
+    });
+  });
+
+  document.querySelectorAll('.js-decline').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (CFG.altUrl) window.location.href = CFG.altUrl;
+      else { var m = document.getElementById('declineMsg'); if (m) m.hidden = false; }
+    });
+  });
+
+  var cpBtn = document.getElementById('copyCouponBtn');
+  if (cpBtn) {
+    cpBtn.addEventListener('click', function(){
+      var val = document.getElementById('couponVal').textContent;
+      try { navigator.clipboard.writeText(val); } catch(e){}
+      cpBtn.textContent = CFG.copiedText;
+      setTimeout(function(){ cpBtn.textContent = 'Copiar'; }, 1600);
+    });
+  }
+
+  var cd = document.getElementById('cdTimer');
+  if (cd && CFG.timerMins > 0) {
+    var secs = CFG.timerMins * 60;
+    setInterval(function(){
+      if (secs <= 0) return;
+      secs--;
+      cd.textContent = String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+    }, 1000);
+  }
+
+  var modal = document.getElementById('infoModal');
+  if (modal) {
+    var texts = {
+      privacy: [CFG.privacyTitle, '<p>Coletamos apenas métricas técnicas anônimas e cookies essenciais para melhorar a experiência de navegação em ' + CFG.siteName + '. Não vendemos dados pessoais.</p>'],
+      terms: [CFG.termsTitle, '<p>O conteúdo de ' + CFG.siteName + ' possui caráter informativo. Preços, garantias e políticas de envio são definidos exclusivamente pelo fabricante oficial.</p>'],
+      contact: [CFG.contactTitle, '<p>Dúvidas ou solicitações relacionadas a esta página: <strong>' + CFG.contactEmail + '</strong>.</p>']
+    };
+    document.querySelectorAll('[data-modal]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var item = texts[btn.getAttribute('data-modal')];
+        document.getElementById('infoTitle').textContent = item[0];
+        document.getElementById('infoBody').innerHTML = item[1];
+        modal.hidden = false;
+      });
+    });
+    document.getElementById('closeInfo').addEventListener('click', function(){ modal.hidden = true; });
+    modal.addEventListener('click', function(ev){ if (ev.target === modal) modal.hidden = true; });
+  }
+})();
+<\/script>
+</body>
+</html>`;
+}
+
+function getSimulatedFinalUrl(c) {
+  const subParam = c.network === 'custom' ? c.customParam : c.network;
+  const demoCid = 'ph_demo9x2';
+  try {
+    const u = new URL(c.affiliateUrl);
+    if (c.genClickId && subParam) u.searchParams.set(subParam, demoCid);
+    if (c.variant) u.searchParams.set('variant_id', c.variant);
+    if (c.keepParams) {
+      u.searchParams.set('gclid', 'EAIaIQobChMI_DEMO123');
+      u.searchParams.set('utm_source', 'google');
+      u.searchParams.set('utm_medium', 'cpc');
+      u.searchParams.set('utm_campaign', 'fundo_funil');
+    }
+    return u.toString();
+  } catch (e) {
+    return c.affiliateUrl || '(URL inválida)';
+  }
+}
+
+let lastGeneratedHtml = '';
+function updatePresellPreview() {
+  const c = readPresellForm();
+  lastGeneratedHtml = buildStandalonePresellHTML(c);
+  document.getElementById('previewIframe').srcdoc = lastGeneratedHtml;
+  const kb = (new Blob([lastGeneratedHtml]).size / 1024).toFixed(1);
+  document.getElementById('psSizePill').textContent = `${kb} KB`;
+  document.getElementById('simFinalUrl').textContent = getSimulatedFinalUrl(c);
+  if (document.getElementById('ptab-code').style.display === 'block') renderHtmlCodeTab();
+}
+
+function renderHtmlCodeTab() {
+  const out = document.getElementById('htmlCodeOutput');
+  const lines = lastGeneratedHtml.split('\n').length;
+  const kb = (new Blob([lastGeneratedHtml]).size / 1024).toFixed(1);
+  document.getElementById('codeStats').textContent = `${lines} linhas • ${kb} KB (sem dependências externas)`;
+  out.textContent = lastGeneratedHtml;
+}
+
+// Bind live updates
+document.querySelectorAll('#ptab-editor input, #ptab-editor select, #ptab-editor textarea').forEach(el => {
+  if (['psLinkProduct', 'psLang', 'psImgFile'].includes(el.id)) return;
+  el.addEventListener('input', () => { toggleDynamicSections(); updatePresellPreview(); });
+  el.addEventListener('change', () => { toggleDynamicSections(); updatePresellPreview(); });
+});
+
+document.getElementById('btnSavePresell').addEventListener('click', () => {
+  const ps = readPresellForm();
+  const idx = state.presells.findIndex(x => x.id === ps.id);
+  if (idx >= 0) state.presells[idx] = ps; else state.presells.unshift(ps);
+  activePresellId = ps.id;
+  saveState();
+  renderSavedPresells();
+  toast('Presell salva em "Minhas Presells Salvas"!');
+});
+
+document.getElementById('btnDuplicatePresell').addEventListener('click', () => {
+  const ps = readPresellForm();
+  ps.id = uid('ps');
+  ps.variant = ps.variant === 'vA' ? 'vB' : 'vA';
+  ps.name = ps.name + ' (Cópia ' + ps.variant + ')';
+  state.presells.unshift(ps);
+  activePresellId = ps.id;
+  loadPresellToForm(ps);
+  saveState();
+  renderSavedPresells();
+  toast('Variação A/B criada e selecionada!');
+});
+
+function downloadCurrentPresell() {
+  if (!lastGeneratedHtml) updatePresellPreview();
+  safeDownload('index.html', lastGeneratedHtml, 'text/html;charset=utf-8');
+  toast('Arquivo index.html baixado!');
+}
+document.getElementById('btnDownloadPresell').addEventListener('click', downloadCurrentPresell);
+document.getElementById('btnDownloadFromCode').addEventListener('click', downloadCurrentPresell);
+document.getElementById('btnCopyHtmlTop').addEventListener('click', () => copyText(lastGeneratedHtml, 'HTML copiado!'));
+document.getElementById('btnCopyHtmlCode').addEventListener('click', () => copyText(lastGeneratedHtml, 'Código HTML copiado!'));
+document.getElementById('btnOpenPreviewTab').addEventListener('click', () => {
+  const blob = new Blob([lastGeneratedHtml], { type: 'text/html;charset=utf-8' });
+  window.open(URL.createObjectURL(blob), '_blank');
+});
+
+function renderSavedPresells() {
+  document.getElementById('savedCountBadge').textContent = state.presells.length;
+  const q = (document.getElementById('savedSearch').value || '').toLowerCase();
+  const rows = state.presells.filter(p => p.name.toLowerCase().includes(q) || (p.tpl || '').toLowerCase().includes(q));
+  const tbody = document.getElementById('savedTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Nenhuma presell salva ainda.</td></tr>`;
+    return;
+  }
+  const tplNames = { cookies: 'Cookies', age: 'Idade (+18)', country: 'País', gender: 'Gênero', coupon: 'Cupom', review: 'Review' };
+  tbody.innerHTML = rows.map(p => `<tr>
+    <td><strong style="color:#fff;">${escHtml(p.name)}</strong><div style="font-size:11px;color:#64748b;">Variante: ${escHtml(p.variant || 'vA')}</div></td>
+    <td><span class="pill pill-blue">${escHtml(tplNames[p.tpl] || p.tpl)}</span></td>
+    <td>${escHtml(p.lang)}</td>
+    <td><code>${escHtml(p.network === 'custom' ? p.customParam : p.network)}</code></td>
+    <td style="font-size:11.5px;color:#94a3b8;">${escHtml(p.updatedAt || '—')}</td>
+    <td style="text-align:right;white-space:nowrap;">
+      <button class="btn btn-sm" onclick="editSavedPresell('${escHtml(p.id)}')">Editar</button>
+      <button class="btn btn-sm btn-success" onclick="downloadSavedPresell('${escHtml(p.id)}')">HTML</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteSavedPresell('${escHtml(p.id)}')">Excluir</button>
+    </td>
+  </tr>`).join('');
+}
+document.getElementById('savedSearch').addEventListener('input', renderSavedPresells);
+window.editSavedPresell = function(id) {
+  const ps = state.presells.find(x => x.id === id);
+  if (!ps) return;
+  loadPresellToForm(ps);
+  switchPresellTab('editor');
+};
+window.downloadSavedPresell = function(id) {
+  const ps = state.presells.find(x => x.id === id);
+  if (!ps) return;
+  safeDownload('index.html', buildStandalonePresellHTML(ps), 'text/html;charset=utf-8');
+  toast(`Download de "${ps.name}" iniciado!`);
+};
+window.deleteSavedPresell = function(id) {
+  state.presells = state.presells.filter(x => x.id !== id);
+  saveState();
+  renderSavedPresells();
+  toast('Presell excluída.');
+};
+
+/* ==========================================================
+   VIEW 7: ASSISTENTE DE CAMPANHAS
+   ========================================================== */
+const NEG_LISTS = {
+  pt: ['gratis', 'grátis', 'gratuito', 'download', 'pdf', 'torrent', 'pirata', 'login', 'entrar', 'reembolso', 'reclame aqui', 'golpe', 'fraude', 'mercado livre', 'shopee', 'olx', 'youtube', 'curso gratis'],
+  en: ['free', 'download', 'pdf', 'torrent', 'login', 'sign in', 'refund', 'scam', 'fake', 'lawsuit', 'reddit', 'amazon', 'walmart', 'ebay', 'coupon free', 'how to make']
+};
+function updateCampaignHelper() {
+  const camp = encodeURIComponent(document.getElementById('campTag').value.trim() || 'fundo_funil');
+  const suffix = `gclid={gclid}&utm_source=google&utm_medium=cpc&utm_campaign=${camp}&utm_term={keyword}&device={device}`;
+  const tpl = `{lpurl}?${suffix}`;
+  document.getElementById('campSuffixOut').textContent = suffix;
+  document.getElementById('campTemplateOut').textContent = tpl;
+  document.getElementById('negKeywordsOut').value = NEG_LISTS[currentNegLang].join('\n');
+}
+document.getElementById('campTag').addEventListener('input', updateCampaignHelper);
+document.getElementById('btnCopySuffix').addEventListener('click', () => copyText(document.getElementById('campSuffixOut').textContent, 'Sufixo copiado!'));
+document.getElementById('btnCopyTemplate').addEventListener('click', () => copyText(document.getElementById('campTemplateOut').textContent, 'Template copiado!'));
+document.getElementById('btnNegPt').addEventListener('click', () => {
+  currentNegLang = 'pt';
+  document.getElementById('btnNegPt').classList.add('btn-primary');
+  document.getElementById('btnNegEn').classList.remove('btn-primary');
+  updateCampaignHelper();
+});
+document.getElementById('btnNegEn').addEventListener('click', () => {
+  currentNegLang = 'en';
+  document.getElementById('btnNegEn').classList.add('btn-primary');
+  document.getElementById('btnNegPt').classList.remove('btn-primary');
+  updateCampaignHelper();
+});
+document.getElementById('btnCopyNeg').addEventListener('click', () => copyText(document.getElementById('negKeywordsOut').value, 'Lista de negativas copiada!'));
+
+/* ==========================================================
+   VIEW 8: RASTREAMENTO & CSV
+   ========================================================== */
+const SAMPLE_OFFLINE_CONVS = [
+  { gclid: 'EAIaIQobChMI_DEMO_001', name: 'Compra Aprovada', time: '2026-12-26 11:20:00-04:00', value: '145.00', currency: 'USD' },
+  { gclid: 'EAIaIQobChMI_DEMO_002', name: 'Compra Aprovada', time: '2026-12-26 14:05:00-04:00', value: '197.00', currency: 'BRL' }
+];
+const WH_SAMPLES = {
+  clickbank: { transactionType: 'SALE', trackingCode: 'ph_m4k8x_ab12cd', totalAccountAmount: 145.00, currency: 'USD', receipt: 'CB991234' },
+  hotmart: { event: 'PURCHASE_APPROVED', data: { purchase: { tracking: { source_sck: 'ph_m4k8x_xy78zt' }, price: { value: 197.00, currency_value: 'BRL' } } } },
+  buygoods: { event: 'order_completed', subid: 'ph_m4k8x_bg55aa', commission: 118.00, currency: 'USD' }
+};
+
+function renderTracking() {
+  const base = (state.integrations.backendUrl || 'api.seu-dominio').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const maps = [
+    { net: 'ClickBank', path: `${base}/api/postback/clickbank`, map: 'tid → click_id | totalAccountAmount → valor' },
+    { net: 'Hotmart', path: `${base}/api/postback/hotmart`, map: 'sck → click_id | purchase.price.value → valor' },
+    { net: 'BuyGoods', path: `${base}/api/postback/buygoods`, map: 'subid → click_id | commission → valor' },
+    { net: 'Kiwify', path: `${base}/api/postback/kiwify`, map: 'sck → click_id | Commissions.charge_amount → valor' }
+  ];
+  document.getElementById('postbackCards').innerHTML = maps.map(m => `
+    <div style="background:#0f1724;border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="color:#fff;">${escHtml(m.net)}</strong>
+        <button class="btn btn-sm" onclick="copyText('${escHtml(m.path)}','Rota copiada!')">Copiar rota</button>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:#34d399;margin:4px 0;">${escHtml(m.path)}</div>
+      <div style="font-size:11px;color:#64748b;">${escHtml(m.map)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('whPayload').value = JSON.stringify(WH_SAMPLES[document.getElementById('whNetwork').value], null, 2);
+
+  document.getElementById('csvPreviewBody').innerHTML = SAMPLE_OFFLINE_CONVS.map(r => `<tr>
+    <td><code>${escHtml(r.gclid)}</code></td><td>${escHtml(r.name)}</td><td>${escHtml(r.time)}</td><td>${escHtml(r.value)}</td><td>${escHtml(r.currency)}</td>
+  </tr>`).join('');
+}
+
+document.getElementById('whNetwork').addEventListener('change', (e) => {
+  document.getElementById('whPayload').value = JSON.stringify(WH_SAMPLES[e.target.value], null, 2);
+});
+document.getElementById('btnTestWebhook').addEventListener('click', () => {
+  try {
+    const obj = JSON.parse(document.getElementById('whPayload').value);
+    const cid = obj.trackingCode || obj.subid || obj?.data?.purchase?.tracking?.source_sck || 'não encontrado';
+    const val = obj.totalAccountAmount ?? obj.commission ?? obj?.data?.purchase?.price?.value ?? 0;
+    const cur = obj.currency || obj?.data?.purchase?.price?.currency_value || 'USD';
+    document.getElementById('whResultBox').innerHTML = `
+      <span class="pill pill-green" style="margin-bottom:6px;">Leitura OK</span><br/>
+      <strong>click_id extraído:</strong> <code>${escHtml(cid)}</code><br/>
+      <strong>Comissão:</strong> ${escHtml(cur)} ${Number(val).toFixed(2)}<br/>
+      <span style="color:#64748b;">No backend, esse click_id localiza o <code>gclid</code> salvo na visita e agenda a conversão offline.</span>`;
+  } catch (e) {
+    document.getElementById('whResultBox').innerHTML = `<span class="pill pill-red">JSON inválido</span>`;
+  }
+});
+document.getElementById('btnExportCsv').addEventListener('click', () => {
+  const header = 'Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency';
+  const rows = SAMPLE_OFFLINE_CONVS.map(r => `${r.gclid},${r.name},${r.time},${r.value},${r.currency}`);
+  safeDownload('conversoes-offline-google-ads.csv', [header, ...rows].join('\n'), 'text/csv;charset=utf-8');
+  toast('CSV exportado para Google Ads!');
+});
+
+/* ==========================================================
+   VIEW 9: INTEGRAÇÕES
+   ========================================================== */
+function loadIntegrationsForm() {
+  document.getElementById('intBackendUrl').value = state.integrations.backendUrl || '';
+  document.getElementById('intSecretToken').value = state.integrations.secretToken || '';
+  document.getElementById('intGtagId').value = state.integrations.gtagId || '';
+  document.getElementById('intGtagLabel').value = state.integrations.gtagLabel || '';
+  document.getElementById('intUsdBrl').value = state.integrations.usdBrl || 5.80;
+  document.getElementById('intEurBrl').value = state.integrations.eurBrl || 6.15;
+}
+document.getElementById('btnSaveIntegrations').addEventListener('click', () => {
+  state.integrations = {
+    backendUrl: document.getElementById('intBackendUrl').value.trim(),
+    secretToken: document.getElementById('intSecretToken').value.trim(),
+    gtagId: document.getElementById('intGtagId').value.trim(),
+    gtagLabel: document.getElementById('intGtagLabel').value.trim(),
+    usdBrl: Number(document.getElementById('intUsdBrl').value) || 5.80,
+    eurBrl: Number(document.getElementById('intEurBrl').value) || 6.15
+  };
+  saveState();
+  toast('Integrações salvas localmente!');
+});
+
+/* ==========================================================
+   VIEW 10: BLOQUEADOR DE IPS & WAF
+   ========================================================== */
+function renderIps() {
+  document.getElementById('wafBlockBots').checked = !!state.waf.blockBots;
+  document.getElementById('wafRequireGclid').checked = !!state.waf.requireGclid;
+  document.getElementById('wafMaxHits').value = state.waf.maxHits || 5;
+
+  const box = document.getElementById('ipListBox');
+  box.innerHTML = state.ips.length
+    ? state.ips.map((ip, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0f1724;border:1px solid var(--border);border-radius:7px;">
+        <code style="color:#f87171;">${escHtml(ip)}</code>
+        <button class="btn btn-sm btn-danger" onclick="removeIp(${i})">Remover</button>
+      </div>`).join('')
+    : `<div style="color:#64748b;font-size:12px;">Nenhum IP na lista.</div>`;
+
+  const parts = [];
+  if (state.ips.length) parts.push(`(ip.src in {${state.ips.join(' ')}})`);
+  if (state.waf.blockBots) parts.push(`(cf.client.bot and not http.request.uri.path contains "/robots.txt")`);
+  if (state.waf.requireGclid) parts.push(`(http.request.uri.path eq "/" and not http.request.uri.query contains "gclid=")`);
+  document.getElementById('wafExpressionOut').textContent = parts.length ? parts.join('\n or \n') : '# Adicione pelo menos uma regra ao lado';
+}
+document.getElementById('btnAddIp').addEventListener('click', () => {
+  const ip = document.getElementById('ipInput').value.trim();
+  if (!ip) return;
+  if (!state.ips.includes(ip)) state.ips.push(ip);
+  document.getElementById('ipInput').value = '';
+  saveState(); renderIps(); toast('IP adicionado!');
+});
+window.removeIp = function(i) { state.ips.splice(i, 1); saveState(); renderIps(); };
+['wafBlockBots', 'wafRequireGclid', 'wafMaxHits'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () => {
+    state.waf.blockBots = document.getElementById('wafBlockBots').checked;
+    state.waf.requireGclid = document.getElementById('wafRequireGclid').checked;
+    state.waf.maxHits = Number(document.getElementById('wafMaxHits').value) || 5;
+    saveState(); renderIps();
+  });
+});
+document.getElementById('btnCopyWaf').addEventListener('click', () => copyText(document.getElementById('wafExpressionOut').textContent, 'Expressão WAF copiada!'));
+
+/* ==========================================================
+   VIEW 11: BACKUP & DADOS
+   ========================================================== */
+function renderBackupStats() {
+  const bytes = new Blob([JSON.stringify(state)]).size;
+  document.getElementById('backupStats').innerHTML = `
+    <div>• <strong>Produtos cadastrados:</strong> ${state.products.length}</div>
+    <div>• <strong>Presells salvas:</strong> ${state.presells.length}</div>
+    <div>• <strong>Custos registrados:</strong> ${state.costs.length}</div>
+    <div>• <strong>IPs na blocklist:</strong> ${state.ips.length}</div>
+    <div>• <strong>Tamanho local estimado:</strong> ${(bytes / 1024).toFixed(1)} KB</div>`;
+}
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  safeDownload('presellhub-backup.json', JSON.stringify(state, null, 2), 'application/json');
+  toast('Backup JSON baixado!');
+});
+document.getElementById('importJsonFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const parsed = JSON.parse(r.result);
+      state = Object.assign(defaultState(), parsed);
+      saveState();
+      renderDashboard();
+      renderBackupStats();
+      toast('Backup restaurado com sucesso!');
+    } catch (err) {
+      toast('Arquivo JSON inválido.', 'error');
+    }
+  };
+  r.readAsText(f);
+});
+document.getElementById('btnResetDemo').addEventListener('click', () => {
+  state = defaultState();
+  saveState();
+  renderDashboard();
+  renderBackupStats();
+  if (state.presells[0]) loadPresellToForm(state.presells[0]);
+  toast('Dados restaurados para o padrão!', 'info');
+});
+
+/* ==========================================================
+   INIT
+   ========================================================== */
+function init() {
+  applyPrivacy();
+  renderDashboard();
+  populateProductDropdown();
+  if (state.presells.length > 0) loadPresellToForm(state.presells[0]);
+  else { applyI18nDefaults(true); toggleDynamicSections(); updatePresellPreview(); }
+  renderSavedPresells();
+  updateCalc();
+  updateCampaignHelper();
+  requestAnimationFrame(() => drawAllCharts());
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(mb => {
+  mb.addEventListener('click', (e) => { if (e.target === mb) mb.classList.remove('open'); });
+});
+
+init();
+</script>
+</body>
+</html>
